@@ -1,6 +1,7 @@
 import torch
 import torch.nn.functional as F
 import torch.nn as nn
+from torch.utils.checkpoint import checkpoint
 
 from models.selective_ssm import SelectiveSSM
 
@@ -16,8 +17,17 @@ class RMSNorm(nn.Module):
     
 class SSMNet(nn.Module):
     def __init__(self, vocab_size, d_model, n_layers, d_state=16, d_conv=4, expand=2,
-                 dt_min=1e-3, dt_max=1e-1):
+                 dt_min=1e-3, dt_max=1e-1, grad_checkpoint=False):
+        """
+        grad_checkpoint: recompute each block during backward instead of keeping
+            its activations. The scan materializes tensors of shape
+            (B, L, d_inner*d_state), so a wide model at long context can hold
+            several GB per layer; checkpointing trades ~30% extra compute for
+            keeping only one layer's activations live at a time. Training only -
+            it is a no-op under eval()/no_grad.
+        """
         super().__init__()
+        self.grad_checkpoint = grad_checkpoint
         self.embedding = nn.Embedding(vocab_size, d_model)
 
         self.layers = nn.ModuleList([
@@ -38,9 +48,17 @@ class SSMNet(nn.Module):
         """
         x = self.embedding(x)
 
+        use_ckpt = self.grad_checkpoint and self.training and torch.is_grad_enabled()
+
         for norm, layer in self.layers:
             # Pre-Norm architecture with Residual connection
-            x = x + layer(norm(x))
+            if use_ckpt:
+                # Only norm(x) is kept; everything inside the block is recomputed
+                # in backward. use_reentrant=False is the modern implementation
+                # and is the one that composes with custom autograd Functions.
+                x = x + checkpoint(layer, norm(x), use_reentrant=False)
+            else:
+                x = x + layer(norm(x))
 
         x = self.norm_f(x)
         logits = self.head(x)

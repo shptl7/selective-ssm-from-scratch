@@ -184,6 +184,63 @@ def test_haystack_target_masks_all_but_last():
     assert y[-1] == x[key_pos[0, 0] + 1], "target must equal the token after the indicator"
 
 
+# --- Gradient checkpointing --------------------------------------------------
+
+def _logits_and_grads(grad_checkpoint):
+    torch.manual_seed(0)
+    model = SSMNet(vocab_size=32, d_model=32, n_layers=3, d_state=8,
+                   grad_checkpoint=grad_checkpoint)
+    model.train()
+    torch.manual_seed(1)
+    x = torch.randint(0, 32, (2, 24))
+    logits = model(x)
+    logits.pow(2).sum().backward()          # non-uniform upstream gradient
+    grads = {n: p.grad.clone() for n, p in model.named_parameters()}
+    return logits.detach(), grads
+
+
+def test_grad_checkpoint_matches_plain_forward():
+    """Recomputing a block in backward must not change what the model computes."""
+    ref_logits, ref_grads = _logits_and_grads(False)
+    ckpt_logits, ckpt_grads = _logits_and_grads(True)
+
+    d = (ref_logits - ckpt_logits).abs().max().item()
+    assert d < 1e-5, f"checkpointed forward differs by {d:.3e}"
+
+    worst_name, worst = None, 0.0
+    for name in ref_grads:
+        diff = (ref_grads[name] - ckpt_grads[name]).abs().max().item()
+        scale = max(ref_grads[name].abs().max().item(), 1e-8)
+        if diff / scale > worst:
+            worst, worst_name = diff / scale, name
+    assert worst < 1e-4, f"gradient mismatch on {worst_name}: rel {worst:.3e}"
+
+
+def test_grad_checkpoint_is_noop_in_eval():
+    """Checkpointing is a training-only device; eval must be unaffected."""
+    torch.manual_seed(0)
+    model = SSMNet(vocab_size=32, d_model=32, n_layers=2, d_state=8,
+                   grad_checkpoint=True).eval()
+    x = torch.randint(0, 32, (2, 16))
+    with torch.no_grad():
+        a = model(x)
+        model.grad_checkpoint = False
+        b = model(x)
+    torch.testing.assert_close(a, b)
+
+
+# --- End-to-end --------------------------------------------------------------
+
+def test_ssmnet_forward_backward():
+    model = SSMNet(vocab_size=32, d_model=16, n_layers=2, d_state=4)
+    x = torch.randint(0, 32, (2, 20))
+    logits = model(x)
+    assert logits.shape == (2, 20, 32)
+    logits.sum().backward()
+    missing = [n for n, p in model.named_parameters() if p.grad is None]
+    assert not missing, f"no gradient reached: {missing}"
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]
