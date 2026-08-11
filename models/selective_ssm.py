@@ -143,3 +143,78 @@ class SelectiveSSM(nn.Module):
             }
 
         return out
+
+    def allocate_inference_cache(self, batch_size, device=None, dtype=None):
+        """Zero-initialized (h, conv_state) for recurrent decoding.
+
+        h:          (B, d_inner, d_state)   the SSM state
+        conv_state: (B, d_inner, d_conv-1)  the last d_conv-1 conv inputs
+
+        conv_state starts at zero to match forward(), where the convolution is
+        left-padded with d_conv-1 zeros.
+
+        device/dtype default to the module's own, so a .double() or .cuda()
+        model does not silently get a float32/CPU cache.
+        """
+        ref = self.out_proj.weight
+        kw = {
+            "device": ref.device if device is None else device,
+            "dtype": ref.dtype if dtype is None else dtype,
+        }
+        return (
+            torch.zeros(batch_size, self.d_inner, self.d_state, **kw),
+            torch.zeros(batch_size, self.d_inner, self.d_conv - 1, **kw),
+        )
+
+    def step(self, u_t, h, conv_state):
+        """Advance one timestep. O(1) in sequence position.
+
+        Args:
+            u_t: (B, d_model) input for this timestep.
+            h:   (B, d_inner, d_state) state after the previous timestep.
+            conv_state: (B, d_inner, d_conv-1) previous d_conv-1 conv inputs.
+
+        Returns:
+            out: (B, d_model)
+            (h, conv_state): updated cache for the next call.
+
+        Must stay numerically identical to forward() at the same position -
+        test_recurrent_equivalence in test_step.py enforces this.
+        """
+        xz = self.in_proj(u_t)
+        x, z = xz.chunk(2, dim=-1)                       # each (B, d_inner)
+
+        # Replicate the causal conv. In forward(), the input is padded with
+        # d_conv-1 zeros and truncated to :L, so output[t] reads inputs
+        # [t-(d_conv-1) .. t]. Appending x_t to conv_state gives exactly that
+        # window, oldest first, matching the kernel's own ordering.
+        window = torch.cat([conv_state, x.unsqueeze(-1)], dim=-1)  # (B, d_inner, d_conv)
+        weight = self.conv1d.weight.squeeze(1)                     # (d_inner, d_conv)
+        x = (window * weight).sum(dim=-1)                          # (B, d_inner)
+        if self.conv1d.bias is not None:
+            x = x + self.conv1d.bias
+        conv_state = window[:, :, 1:]                              # drop the oldest
+
+        x = self.activation(x)
+
+        # Selection: identical projections to forward(), minus the length axis.
+        x_dbl = self.x_proj(x)
+        dt, B_ssm, C_ssm = torch.split(
+            x_dbl, [self.dt_proj.in_features, self.d_state, self.d_state], dim=-1
+        )
+        dt = F.softplus(self.dt_proj(dt))                 # (B, d_inner)
+
+        A = -torch.exp(self.A_log.float())                # (d_inner, d_state)
+
+        bar_A = torch.exp(dt.unsqueeze(-1) * A.unsqueeze(0))          # (B, d_inner, d_state)
+        scan_x = (dt.unsqueeze(-1) * B_ssm.unsqueeze(1)) * x.unsqueeze(-1)
+
+        # The recurrence itself - one step instead of a scan over L.
+        h = bar_A * h + scan_x
+
+        y = torch.sum(h * C_ssm.unsqueeze(1), dim=-1)     # (B, d_inner)
+        y = y + x * self.D
+        y = y * F.silu(z)
+        out = self.out_proj(y)
+
+        return out, (h, conv_state)

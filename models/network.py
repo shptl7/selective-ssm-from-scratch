@@ -43,3 +43,31 @@ class SSMNet(nn.Module):
         x = self.norm_f(x)
         logits = self.head(x)
         return logits
+
+    def allocate_inference_cache(self, batch_size, device=None, dtype=None):
+        """One (h, conv_state) pair per layer, for recurrent decoding."""
+        return [
+            layer.allocate_inference_cache(batch_size, device, dtype)
+            for _, layer in self.layers
+        ]
+
+    def step(self, token, caches):
+        """Advance one token. Cost is independent of how many came before.
+
+        Args:
+            token: (Batch,) integer token indices for this timestep.
+            caches: list from allocate_inference_cache().
+
+        Returns:
+            logits: (Batch, vocab_size)
+            caches: updated list to pass to the next call.
+        """
+        x = self.embedding(token)  # (B, d_model)
+
+        new_caches = []
+        for (norm, layer), (h, conv_state) in zip(self.layers, caches):
+            y, cache = layer.step(norm(x), h, conv_state)
+            x = x + y
+            new_caches.append(cache)
+
+        return self.head(self.norm_f(x)), new_caches
