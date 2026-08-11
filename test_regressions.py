@@ -6,6 +6,7 @@ Run:  python test_regressions.py     (or: pytest test_regressions.py)
 
 import torch
 
+from models.selective_ssm import SelectiveSSM
 from models.transformer_baseline import PositionalEncoding, TransformerBaseline
 
 
@@ -45,6 +46,56 @@ def test_transformer_is_causal():
         x2[:, -1] = (x2[:, -1] + 1) % 16     # perturb only the final token
         b = model(x2)
     torch.testing.assert_close(a[:, :-1], b[:, :-1], rtol=1e-4, atol=1e-4)
+
+
+# --- Bug 2: duplicated conv block --------------------------------------------
+
+def test_conv_applied_once():
+    """The conv block used to be pasted twice, giving receptive field 7 not 4.
+
+    Probe it: perturb position 0 and find the furthest position that changes.
+    A single causal depthwise conv of width d_conv can propagate influence at
+    most d_conv-1 positions forward through the conv itself.
+    """
+    torch.manual_seed(0)
+    d_conv = 4
+    layer = SelectiveSSM(d_model=8, d_state=4, d_conv=d_conv).eval()
+
+    # Neutralize the SSM/state path so only the conv's reach is under test:
+    # zeroing A_log's exp -> we instead zero the paths that mix across time.
+    with torch.no_grad():
+        layer.x_proj.weight.zero_()      # B, C, dt become constant -> no state mixing via input
+        layer.dt_proj.weight.zero_()
+    # With B == 0, scan input is 0, so y = D * x and the only temporal mixing left
+    # is the causal conv itself.
+
+    L = 24
+    x = torch.zeros(1, L, 8)
+    with torch.no_grad():
+        base = layer(x)
+        x2 = x.clone()
+        x2[0, 0, :] = 1.0
+        pert = layer(x2)
+
+    changed = (~torch.isclose(base, pert, rtol=1e-5, atol=1e-6)).any(dim=-1)[0]
+    reach = int(changed.nonzero().max())
+    assert reach == d_conv - 1, (
+        f"conv reach from position 0 is {reach}, expected {d_conv - 1}. "
+        f"A reach of {2 * (d_conv - 1)} means the conv block is applied twice."
+    )
+
+
+def test_selective_ssm_is_causal():
+    """Output at t must not depend on inputs after t."""
+    torch.manual_seed(0)
+    layer = SelectiveSSM(d_model=8, d_state=4).eval()
+    x = torch.randn(1, 20, 8)
+    with torch.no_grad():
+        a = layer(x)
+        x2 = x.clone()
+        x2[0, 15:] += 5.0
+        b = layer(x2)
+    torch.testing.assert_close(a[:, :15], b[:, :15], rtol=1e-4, atol=1e-5)
 
 
 if __name__ == "__main__":

@@ -67,14 +67,10 @@ class SelectiveSSM(nn.Module):
         xz = self.in_proj(u)
         x,z = xz.chunk(2, dim = -1)
 
-        #Convolution
+        # Causal depthwise convolution: pad d_conv-1 on both sides, then keep
+        # the first L positions so output t never sees input > t.
         x = x.transpose(1,2) # Rearrange to (B, d_inner, L)
-        x = self.conv1d(x)[:,:,:L] # keep the first L outputs (causal)
-        x = x.transpose(1,2)
-        x = self.activation(x)
-
-        x = x.transpose(1,2) # Rearrange to (B, d_inner, L)
-        x = self.conv1d(x)[:,:,:L] # keep the first L outputs (causal)
+        x = self.conv1d(x)[:,:,:L]
         x = x.transpose(1,2)
         x = self.activation(x)
 
