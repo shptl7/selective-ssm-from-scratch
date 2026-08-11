@@ -18,6 +18,11 @@ class SelectiveSSM(nn.Module):
         self.d_state = d_state
         self.d_conv = d_conv
 
+        # False makes autograd differentiate through the doubling loop directly
+        # (O(L log L) activation memory). Only useful for benchmarking the
+        # difference - see experiments/benchmark.py --naive-scan.
+        self.scan_recompute = True
+
         # Input pojection
         self.in_proj = nn.Linear(d_model, self.d_inner * 2)
 
@@ -111,7 +116,7 @@ class SelectiveSSM(nn.Module):
         scan_x_flat = scan_x.view(B, L, -1)
         
         # RUN THE ENGINE
-        h_flat = parallel_scan(bar_A_flat, scan_x_flat)
+        h_flat = parallel_scan(bar_A_flat, scan_x_flat, recompute=self.scan_recompute)
         
         # Reshape back to (B, L, d_inner, d_state)
         h = h_flat.view(B, L, self.d_inner, self.d_state)
