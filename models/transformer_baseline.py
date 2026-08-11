@@ -40,5 +40,13 @@ class TransformerBaseline(nn.Module):
         x = self.embedding(x)
         x = self.pos_encoder(x)
 
-        out = self.transformer(x)
+        # Causal mask. Without it this is a bidirectional encoder, which makes
+        # next-token loss trivial and lets it read a "needle" that sits after
+        # the query position - so any accuracy comparison against the SSM would
+        # be meaningless. The mask is O(L^2), same order as the attention it
+        # gates, so it doesn't distort the memory-scaling comparison.
+        L = x.size(1)
+        mask = nn.Transformer.generate_square_subsequent_mask(L, device=x.device)
+
+        out = self.transformer(x, mask=mask, is_causal=True)
         return self.head(out)
