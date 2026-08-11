@@ -8,6 +8,7 @@ import torch
 
 from models.selective_ssm import SelectiveSSM
 from models.transformer_baseline import PositionalEncoding, TransformerBaseline
+from tasks.haystack import NeedleHaystackDataset
 
 
 # --- Bug 1: positional encoding broadcast ------------------------------------
@@ -96,6 +97,26 @@ def test_selective_ssm_is_causal():
         x2[0, 15:] += 5.0
         b = layer(x2)
     torch.testing.assert_close(a[:, :15], b[:, :15], rtol=1e-4, atol=1e-5)
+
+
+# --- Bug: haystack sequence length ------------------------------------------
+
+def test_haystack_length_is_exact():
+    """seq_len - 5 noise + 3 special tokens returned seq_len - 2."""
+    for seq_len in [16, 128, 501]:
+        ds = NeedleHaystackDataset(num_samples=1, seq_len=seq_len, vocab_size=64)
+        x, y = ds[0]
+        assert len(x) == seq_len, f"asked {seq_len}, got {len(x)}"
+        assert len(y) == seq_len
+
+
+def test_haystack_target_masks_all_but_last():
+    ds = NeedleHaystackDataset(num_samples=1, seq_len=64, vocab_size=64)
+    x, y = ds[0]
+    assert (y[:-1] == -100).all(), "only the final position should be supervised"
+    key_pos = (x == ds.key_indicator).nonzero()
+    assert len(key_pos) == 1, "key indicator should appear exactly once"
+    assert y[-1] == x[key_pos[0, 0] + 1], "target must equal the token after the indicator"
 
 
 if __name__ == "__main__":

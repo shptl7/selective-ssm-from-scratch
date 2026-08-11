@@ -6,6 +6,8 @@ import random
 class NeedleHaystackDataset(Dataset):
 
     def __init__(self, num_samples, seq_len, vocab_size = 100):
+        if seq_len < 5:
+            raise ValueError(f"seq_len must be >= 5 to fit needle + query, got {seq_len}")
         self.num_samples =num_samples
         self.seq_len = seq_len
         self.vocab_size = vocab_size
@@ -24,8 +26,10 @@ class NeedleHaystackDataset(Dataset):
 
     def __getitem__(self, idx):
 
-        # Generate random noise (the haystack)
-        noise_len = self.seq_len - 5
+        # The sequence is [noise..., KEY_INDICATOR, key, ...noise, QUERY], so the
+        # needle and query consume 3 slots. Budget noise accordingly, otherwise
+        # the emitted length is short of the requested seq_len.
+        noise_len = self.seq_len - 3
         data = torch.randint(self.data_start, self.vocab_size, (noise_len,))
 
         # Generate Needle
