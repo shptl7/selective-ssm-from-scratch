@@ -6,6 +6,8 @@ Run:  python test_regressions.py     (or: pytest test_regressions.py)
 
 import torch
 
+from models.checkpoint import infer_config
+from models.network import SSMNet
 from models.selective_ssm import SelectiveSSM
 from models.transformer_baseline import PositionalEncoding, TransformerBaseline
 from tasks.haystack import NeedleHaystackDataset
@@ -97,6 +99,41 @@ def test_selective_ssm_is_causal():
         x2[0, 15:] += 5.0
         b = layer(x2)
     torch.testing.assert_close(a[:, :15], b[:, :15], rtol=1e-4, atol=1e-5)
+
+
+# --- Bug 4: checkpoint config inference --------------------------------------
+
+def test_infer_config_roundtrip():
+    """generate.py hard-coded d_model=256 against a d_model=128 checkpoint."""
+    config = dict(vocab_size=256, d_model=128, n_layers=4, d_state=32, d_conv=4, expand=2)
+    model = SSMNet(**config)
+    recovered = infer_config(model.state_dict())
+    assert recovered == config, f"{recovered} != {config}"
+
+
+def test_infer_config_roundtrip_nondefault():
+    config = dict(vocab_size=64, d_model=48, n_layers=2, d_state=8, d_conv=3, expand=3)
+    model = SSMNet(**config)
+    assert infer_config(model.state_dict()) == config
+
+
+def test_infer_config_rejects_junk():
+    try:
+        infer_config({"not.a.real.key": torch.zeros(2, 2)})
+    except ValueError:
+        return
+    raise AssertionError("infer_config accepted a non-SSMNet state_dict")
+
+
+def test_strict_load_rejects_mismatch():
+    """The old bare `except:` hid exactly this error and printed 'no weights found'."""
+    good = SSMNet(vocab_size=256, d_model=128, n_layers=2)
+    wrong = SSMNet(vocab_size=256, d_model=256, n_layers=2)
+    try:
+        wrong.load_state_dict(good.state_dict())
+    except RuntimeError:
+        return
+    raise AssertionError("a d_model mismatch loaded without error")
 
 
 # --- Bug: haystack sequence length ------------------------------------------

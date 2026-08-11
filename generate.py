@@ -1,44 +1,70 @@
+import argparse
+import sys
+import time
+
 import torch
 
-from models.network import SSMNet
+from models.checkpoint import load_ssmnet
 
-# Config
+parser = argparse.ArgumentParser(description="Sample bytes from a trained SSMNet.")
+parser.add_argument("--checkpoint", default="best_enwik8_model.pth")
+parser.add_argument("--prompt", default="The State Space Model is a new architecture that")
+parser.add_argument("--tokens", type=int, default=500)
+parser.add_argument("--temperature", type=float, default=0.8)
+parser.add_argument("--max_context", type=int, default=2048)
+parser.add_argument("--seed", type=int, default=None)
+args = parser.parse_args()
+
+if args.seed is not None:
+    torch.manual_seed(args.seed)
+
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-VOCAB_SIZE = 256
-D_MODEL = 256
-N_LAYERS = 4
-D_STATE = 32
-PROMPT = "The State Space Model is a new architecture that"
-TOKENS = 500
-TEMPERATURE = 0.8
-MAX_CONTEXT = 2048
 
-model = SSMNet(VOCAB_SIZE, D_MODEL, N_LAYERS, d_state=D_STATE).to(device)
+# Config is read off the checkpoint, so it cannot drift from the trained model.
+# A missing or mismatched checkpoint is a hard error - generating from random
+# weights and calling it output is worse than failing.
 try:
-    model.load_state_dict(torch.load("best_enwik8_model.pth", map_location=device))
-    print("✅ Loaded best_enwik8_model.pth")
-except:
-    print("⚠️ No weights found, using random init")
+    model, config = load_ssmnet(args.checkpoint, device)
+except FileNotFoundError:
+    sys.exit(f"❌ No checkpoint at '{args.checkpoint}'. Train one with train_enwiki.py first.")
+except (RuntimeError, ValueError) as e:
+    sys.exit(f"❌ Could not load '{args.checkpoint}':\n{e}")
+
+print(f"✅ Loaded {args.checkpoint}")
+print(f"   config: {config}")
 model.eval()
 
 # Bytes 0-255, matching the enwik8 tokenization.
-input_ids = list(PROMPT.encode("utf-8"))
+input_ids = list(args.prompt.encode("utf-8"))
+if max(input_ids, default=0) >= config["vocab_size"]:
+    sys.exit(f"❌ Prompt has a byte >= vocab_size ({config['vocab_size']}).")
 input_tensor = torch.tensor(input_ids, device=device).unsqueeze(0)  # (1, L)
 
-print(f"\n📝 Prompt: {PROMPT}")
+print(f"\n📝 Prompt: {args.prompt}")
 print("🤖 Generating...", end=" ", flush=True)
 
+
+def sample(logits):
+    probs = torch.softmax(logits / args.temperature, dim=-1)
+    return torch.multinomial(probs, num_samples=1)
+
+
 generated = []
+start = time.perf_counter()
+
 with torch.no_grad():
-    for _ in range(TOKENS):
+    for _ in range(args.tokens):
         logits = model(input_tensor)
-        probs = torch.softmax(logits[0, -1, :] / TEMPERATURE, dim=-1)
-        next_token = torch.multinomial(probs, num_samples=1)
+        next_token = sample(logits[0, -1, :])
         generated.append(next_token.item())
 
         input_tensor = torch.cat([input_tensor, next_token.unsqueeze(0)], dim=1)
-        # Sliding window context (SSM can handle huge context, but keep it safe)
-        if input_tensor.shape[1] > MAX_CONTEXT:
-            input_tensor = input_tensor[:, -MAX_CONTEXT:]
+        if input_tensor.shape[1] > args.max_context:
+            input_tensor = input_tensor[:, -args.max_context:]
 
+elapsed = time.perf_counter() - start
+
+# Decode bytes back to text, tolerating partial UTF-8 sequences at the edges.
 print(bytes(generated).decode("utf-8", errors="replace"))
+print(f"\n⏱️  {args.tokens} tokens in {elapsed:.2f}s "
+      f"({1000 * elapsed / max(args.tokens, 1):.2f} ms/token)")
