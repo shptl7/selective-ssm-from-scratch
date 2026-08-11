@@ -1,16 +1,25 @@
+import math
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from models.ssm_scan import parallel_scan
 
 class SelectiveSSM(nn.Module):
-    def __init__(self, d_model, d_state = 16, d_conv = 4, expand = 2):
+    def __init__(self, d_model, d_state = 16, d_conv = 4, expand = 2,
+                 dt_min = 1e-3, dt_max = 1e-1):
         """
         Args:
             d_model: Input dimension.
             d_state: Latent state dimension (N in literature).
             d_conv: Convolution kernel size (for short-term local context).
             expand: Expansion factor (usually 2, making internal dim = 2 * d_model).
+            dt_min, dt_max: Range that softplus(dt_proj.bias) is initialized into.
+                These set the memory horizons available at init: the slowest state
+                channel decays as exp(-dt), so its horizon is ~1/dt tokens. The
+                defaults span 10..1000 tokens, which is Mamba's setting and is
+                marginal once the sequence is longer than ~1000 - lower dt_min to
+                cover longer contexts.
         """
         super().__init__()
         self.d_model = d_model
@@ -56,7 +65,24 @@ class SelectiveSSM(nn.Module):
 
         dt_init_std = 2.0 ** -0.5 * dt_rank ** -0.5
         nn.init.uniform_(self.dt_proj.weight, -dt_init_std, dt_init_std)
-        nn.init.constant_(self.dt_proj.bias, 1.0)
+
+        # Initialize dt_proj bias so softplus(bias) lands log-uniformly in
+        # [dt_min, dt_max]. This is load-bearing for long context: the decay per
+        # step is exp(dt * A) with A in [-d_state, -1], so a large dt collapses
+        # the state within a couple of tokens. A constant bias of 1.0 gives
+        # dt ~= 1.31, i.e. exp(-1.31) ~= 0.27 for the slowest channel - a memory
+        # horizon under one token, and no gradient path to a distant needle.
+        dt = torch.exp(
+            torch.rand(self.d_inner) * (math.log(dt_max) - math.log(dt_min))
+            + math.log(dt_min)
+        )
+        # Inverse softplus: we want softplus(bias) == dt, so bias = log(exp(dt)-1).
+        # Written as dt + log(-expm1(-dt)) because that stays accurate for small dt.
+        inv_dt = dt + torch.log(-torch.expm1(-dt))
+        with torch.no_grad():
+            self.dt_proj.bias.copy_(inv_dt)
+        # Guard against a generic re-init pass clobbering the above.
+        self.dt_proj.bias._no_reinit = True
 
         #Output Projection
         self.out_proj = nn.Linear(self.d_inner, d_model)

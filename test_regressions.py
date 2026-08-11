@@ -4,7 +4,10 @@ Regression tests. Each one fails on the pre-fix code and passes after.
 Run:  python test_regressions.py     (or: pytest test_regressions.py)
 """
 
+import math
+
 import torch
+import torch.nn.functional as F
 
 from models.checkpoint import infer_config
 from models.network import SSMNet
@@ -99,6 +102,31 @@ def test_selective_ssm_is_causal():
         x2[0, 15:] += 5.0
         b = layer(x2)
     torch.testing.assert_close(a[:, :15], b[:, :15], rtol=1e-4, atol=1e-5)
+
+
+# --- Bug 3: dt_proj bias init ------------------------------------------------
+
+def test_dt_init_gives_long_memory():
+    """A constant bias of 1.0 gave dt~1.31, i.e. a memory horizon < 1 token."""
+    torch.manual_seed(0)
+    layer = SelectiveSSM(d_model=64, d_state=16)
+    dt = F.softplus(layer.dt_proj.bias)
+
+    assert dt.min() >= 5e-4, f"min dt {dt.min():.4g} below the 1e-3 target range"
+    assert dt.max() <= 2e-1, f"max dt {dt.max():.4g} above the 1e-1 target range"
+
+    # The slowest state channel (A = -1) must retain information for many steps.
+    slowest_decay = math.exp(-dt.min().item() * 1.0)
+    horizon = -1.0 / math.log(slowest_decay)
+    assert horizon > 100, f"memory horizon only {horizon:.1f} tokens; long context impossible"
+
+
+def test_dt_init_spans_timescales():
+    """Log-uniform init should give channels a spread of horizons, not one value."""
+    torch.manual_seed(0)
+    layer = SelectiveSSM(d_model=64, d_state=16)
+    dt = F.softplus(layer.dt_proj.bias)
+    assert dt.max() / dt.min() > 10, "dt values are nearly identical across channels"
 
 
 # --- Bug 4: checkpoint config inference --------------------------------------

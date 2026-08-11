@@ -15,14 +15,16 @@ class RMSNorm(nn.Module):
         return x * torch.rsqrt(x.pow(2).mean(-1, keepdim = True) + self.eps) * self.weight
     
 class SSMNet(nn.Module):
-    def __init__(self, vocab_size, d_model, n_layers, d_state=16, d_conv=4, expand=2):
+    def __init__(self, vocab_size, d_model, n_layers, d_state=16, d_conv=4, expand=2,
+                 dt_min=1e-3, dt_max=1e-1):
         super().__init__()
         self.embedding = nn.Embedding(vocab_size, d_model)
 
         self.layers = nn.ModuleList([
             nn.ModuleList([
                 RMSNorm(d_model),
-                SelectiveSSM(d_model, d_state=d_state, d_conv=d_conv, expand=expand)
+                SelectiveSSM(d_model, d_state=d_state, d_conv=d_conv, expand=expand,
+                             dt_min=dt_min, dt_max=dt_max)
             ])
             for _ in range(n_layers)
         ])
