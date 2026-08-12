@@ -53,6 +53,12 @@ class SelectiveSSM(nn.Module):
         # D - simple skip connection
         self.D = nn.Parameter(torch.ones(self.d_inner))
 
+        # A_log and D parameterize the recurrence itself, not a linear map;
+        # decaying them toward zero pushes A toward -1 and D toward 0. Tagged so
+        # the optimizer can exclude them from weight decay.
+        self.A_log._no_weight_decay = True
+        self.D._no_weight_decay = True
+
         # Selective projection
         # x_proj projects the hidden state to [Delta, B, C]
         # dt_rank is usually d_model / 16
