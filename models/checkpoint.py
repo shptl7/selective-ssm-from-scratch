@@ -50,13 +50,20 @@ def infer_config(state_dict):
     }
 
 
+def extract_state_dict(obj):
+    """Accept either a bare state_dict or a full training-state checkpoint."""
+    if isinstance(obj, dict) and "model" in obj and isinstance(obj["model"], dict):
+        return obj["model"]
+    return obj
+
+
 def load_ssmnet(path, device="cpu"):
     """Build an SSMNet matching `path` and load the weights strictly.
 
     Returns (model, config). Raises on a bad path or a shape mismatch - never
     silently falls back to random weights.
     """
-    state_dict = torch.load(path, map_location=device)
+    state_dict = extract_state_dict(torch.load(path, map_location=device))
     config = infer_config(state_dict)
 
     model = SSMNet(**config).to(device)
