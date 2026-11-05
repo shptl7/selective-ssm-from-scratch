@@ -53,6 +53,7 @@ parser.add_argument("--scale_lr", action="store_true",
                     help="Multiply lr by world_size (effective batch is larger).")
 parser.add_argument("--weight_decay", type=float, default=0.01)
 parser.add_argument("--grad_checkpoint", action="store_true", default=True)
+parser.add_argument("--no_grad_checkpoint", dest="grad_checkpoint", action="store_false")
 parser.add_argument("--compile", action="store_true",
                     help="torch.compile the model. May fuse the scan's elementwise "
                          "ops (we are bandwidth-bound), but validate with the tests.")
@@ -255,6 +256,7 @@ while step < args.max_steps:
                 f"is {per_tensor_gb*1024:.0f} MB ({chan:,} channels).\n"
                 f"   Try: --batch_size {max(1, args.batch_size//2)} | "
                 f"--d_state {max(8, args.d_state//2)} | --seq_len {args.seq_len//2}"
+                + ("" if args.grad_checkpoint else " | --grad_checkpoint")
             )
 
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
