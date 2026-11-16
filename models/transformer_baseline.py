@@ -20,7 +20,7 @@ class PositionalEncoding(nn.Module):
         return x + self.pe[:, :x.size(1), :]
 
 class TransformerBaseline(nn.Module):
-    def __init__(self, vocab_size, d_model, n_layers, n_head=4):
+    def __init__(self, vocab_size, d_model, n_layers, n_head=4, dropout=0.1, norm_first=False):
         super().__init__()
         self.embedding = nn.Embedding(vocab_size, d_model)
         self.pos_encoder = PositionalEncoding(d_model)
@@ -30,9 +30,17 @@ class TransformerBaseline(nn.Module):
             d_model=d_model,
             nhead=n_head,
             dim_feedforward=d_model*4,
+            dropout=dropout,
+            norm_first=norm_first,
             batch_first=True
         )
-        self.transformer = nn.TransformerEncoder(encoder_layer, num_layers=n_layers)
+        # Pre-norm leaves the residual stream unnormalized, so it needs a final norm;
+        # post-norm already ends on one.
+        self.transformer = nn.TransformerEncoder(
+            encoder_layer, num_layers=n_layers,
+            norm=nn.LayerNorm(d_model) if norm_first else None,
+            enable_nested_tensor=not norm_first,  # unsupported with norm_first; only warns
+        )
         self.head = nn.Linear(d_model, vocab_size)
 
     def forward(self, x):
