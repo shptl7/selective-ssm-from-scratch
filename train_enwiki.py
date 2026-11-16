@@ -37,9 +37,14 @@ from torch.utils.data import DataLoader
 from torch.utils.data.distributed import DistributedSampler
 
 from models.network import SSMNet
+from models.transformer_baseline import TransformerBaseline
 from tasks.enwik8 import Enwik8Dataset
 
 parser = argparse.ArgumentParser()
+parser.add_argument("--arch", choices=["ssm", "transformer"], default="ssm",
+                    help="transformer: the causal baseline from models/transformer_baseline.py, "
+                         "pre-norm and without dropout, since the SSM has none either.")
+parser.add_argument("--n_head", type=int, default=4, help="transformer only")
 parser.add_argument("--vocab_size", type=int, default=256)   # bytes 0-255
 parser.add_argument("--d_model", type=int, default=256)
 parser.add_argument("--n_layers", type=int, default=4)
@@ -109,8 +114,10 @@ if IS_DDP and MAIN:
         print(f"   cuda:{i} = {torch.cuda.get_device_name(i)}")
 log(f"   context {args.seq_len} | batch {args.batch_size}/GPU "
     f"= {args.batch_size * WORLD} effective | lr {lr:.2e}")
-log(f"   d_model={args.d_model} n_layers={args.n_layers} d_state={args.d_state}")
-log(f"   scan channels = {chan:,} -> one intermediate is {per_tensor_gb*1024:.0f} MB")
+log(f"   {args.arch}: d_model={args.d_model} n_layers={args.n_layers} "
+    + (f"n_head={args.n_head}" if args.arch == "transformer" else f"d_state={args.d_state}"))
+if args.arch == "ssm":
+    log(f"   scan channels = {chan:,} -> one intermediate is {per_tensor_gb*1024:.0f} MB")
 log(f"   grad_checkpoint={args.grad_checkpoint} | budget {args.time_budget/3600:.1f}h")
 
 # --- DATA --------------------------------------------------------------------
@@ -137,11 +144,15 @@ val_loader = DataLoader(val_dataset, batch_size=args.batch_size, shuffle=False,
                         num_workers=NUM_WORKERS, pin_memory=True)
 
 # --- MODEL -------------------------------------------------------------------
-model = SSMNet(
-    vocab_size=args.vocab_size, d_model=args.d_model, n_layers=args.n_layers,
-    d_state=args.d_state, d_conv=4, expand=args.expand,
-    grad_checkpoint=args.grad_checkpoint,
-).to(device)
+if args.arch == "transformer":
+    model = TransformerBaseline(args.vocab_size, args.d_model, args.n_layers, n_head=args.n_head,
+                                dropout=0.0, norm_first=True).to(device)
+else:
+    model = SSMNet(
+        vocab_size=args.vocab_size, d_model=args.d_model, n_layers=args.n_layers,
+        d_state=args.d_state, d_conv=4, expand=args.expand,
+        grad_checkpoint=args.grad_checkpoint,
+    ).to(device)
 log(f"🧠 Model Parameters: {sum(p.numel() for p in model.parameters()):,}")
 
 if args.compile:
