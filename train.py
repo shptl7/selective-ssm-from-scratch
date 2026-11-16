@@ -48,6 +48,9 @@ parser.add_argument("--solved_loss", type=float, default=0.02,
                     help="Advance to the next stage once loss stays under this.")
 parser.add_argument("--no_curriculum", action="store_true",
                     help="Train directly at --seq_len. Expect a long plateau.")
+parser.add_argument("--fixed_dt", action="store_true",
+                    help="Ablation: zero and freeze dt_proj.weight, so Delta comes only from its "
+                         "bias and never depends on the input. B and C stay input-dependent.")
 parser.add_argument("--checkpoint", default="best_haystack_model.pth")
 parser.add_argument("--seed", type=int, default=0)
 args = parser.parse_args()
@@ -78,6 +81,12 @@ print(f"   uniform loss = {UNIFORM:.3f} (a flat loss here means still on the pla
 model = SSMNet(vocab_size=args.vocab_size, d_model=args.d_model,
                n_layers=args.n_layers, d_state=args.d_state).to(device)
 print(f"🧠 {sum(p.numel() for p in model.parameters()):,} parameters")
+if args.fixed_dt:
+    # A frozen param gets no grad, so AdamW skips it and weight decay can't move it off zero.
+    for _, layer in model.layers:
+        nn.init.zeros_(layer.dt_proj.weight)
+        layer.dt_proj.weight.requires_grad_(False)
+    print("   fixed_dt: Delta is input-independent (dt_proj.weight frozen at 0)")
 
 # One optimizer across all stages so momentum carries over with the weights.
 optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
