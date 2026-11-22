@@ -160,6 +160,75 @@ def test_e2e_language_modeling_learns():
         f"LM loss {loss.item():.3f} not meaningfully below uniform {uniform:.3f}"
 
 
+def test_e2e_delta_holds_memory_on_filler():
+    """The selection mechanism must do what a fixed Delta can't - a tested mechanistic claim.
+
+    Delta starts in [0.1, 1], so every channel initially forgets within ~10 tokens,
+    less than the 32-token sequence. With input-dependent Delta the model learns to
+    drive Delta to ~0 on filler tokens in a few channels (bar_A = exp(Delta*A) ~ 1,
+    so their state is held), and recall then survives 4x the training length.
+
+    Guards against high accuracy by another route. With Delta frozen to its bias
+    (train.py --fixed_dt) the same training also solves L=32, by stretching the
+    bias, but its longest memory reaches only 14-25 tokens and recall at 128 falls
+    to 50-64%. The input-dependent model's reached 2.3k-125k tokens across 6 seeds.
+
+    Not asserted: a Delta spike at the key. In the longest-memory channel it ranged
+    0.3x-170x across those seeds, and averaged over channels it is ~1x in most
+    trained models, so it is not a reliable signature.
+    """
+    if QUICK:
+        print("  skipped (QUICK=1)")
+        return
+    _seed(0)
+    V, L, B = 32, 32, 32
+
+    dataset = NeedleHaystackDataset(num_samples=B, seq_len=L, vocab_size=V)
+    model = SSMNet(vocab_size=V, d_model=64, n_layers=2, d_state=16, dt_min=0.1, dt_max=1.0)
+    opt = torch.optim.AdamW(model.parameters(), lr=3e-3)
+    criterion = nn.CrossEntropyLoss()
+
+    # The loss plateaus at chance for 250-1250 steps depending on the seed, then drops
+    # within ~250, so train until solved plus a margin rather than a fixed count.
+    solved_at = None
+    for step in range(1, 2001):
+        x, y = _haystack_batch(dataset, B)
+        opt.zero_grad()
+        loss = criterion(model(x).view(-1, V), y.view(-1))
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        if solved_at is None and step % 250 == 0:
+            with torch.no_grad():
+                x, y = _haystack_batch(dataset, 128)
+                if (model(x)[:, -1].argmax(-1) == y[:, -1]).float().mean() >= 0.99:
+                    solved_at = step
+        if solved_at is not None and step >= solved_at + 250:
+            break
+    assert solved_at is not None, "model did not learn the task in 2000 steps; the memory check is moot"
+
+    model.eval()
+    with torch.no_grad():
+        x, _ = _haystack_batch(dataset, B)
+        h, horizon = model.embedding(x), 0.0
+        for norm, layer in model.layers:
+            out, internals = layer(norm(h), return_internals=True)
+            # Median over positions is Delta on filler (30 of 32 tokens). The slowest state
+            # of channel c then decays as exp(-Delta * min|A_c|) per token.
+            filler = internals["delta"].median(1).values                         # (B, C)
+            per_channel = 1 / (filler * torch.exp(layer.A_log).min(1).values)     # tokens
+            horizon = max(horizon, per_channel.median(0).values.max().item())
+            h = h + out
+
+        long = NeedleHaystackDataset(num_samples=64, seq_len=4 * L, vocab_size=V)
+        x, y = _haystack_batch(long, 64)
+        recall = (model(x)[:, -1].argmax(-1) == y[:, -1]).float().mean().item()
+
+    print(f"  solved at step {solved_at} | longest filler memory {horizon:,.0f} tokens "
+          f"(starts ~10) | recall at L={4 * L}: {recall:.0%}")
+    assert horizon > 1000, f"longest filler memory only {horizon:.0f} tokens - Delta never closed on filler"
+    assert recall > 0.9, f"recall at {4 * L} only {recall:.0%} - memory does not extend past training length"
+
 
 # --- Persistence and inference ----------------------------------------------
 
