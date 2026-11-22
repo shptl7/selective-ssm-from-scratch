@@ -54,7 +54,7 @@ def test_scan_gradients_match():
 def test_custom_backward_gradcheck():
     """Gold standard: numerical jacobian vs the hand-written backward, float64."""
     torch.manual_seed(0)
-    for L in [1, 2, 5, 16, 23]:
+    for L in [1, 2, 5, 16, 23, 70]:  # 70: several chunks plus a padded tail
         a = (torch.rand(2, L, 3, dtype=torch.float64) * 0.9 + 0.05).requires_grad_(True)
         x = torch.randn(2, L, 3, dtype=torch.float64, requires_grad=True)
         assert torch.autograd.gradcheck(

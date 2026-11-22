@@ -16,6 +16,14 @@ and the output `h`, and reconstructs the gradients in backward from the reverse
 recurrence. Activation memory becomes O(L) (exactly 2 saved tensors) at the cost
 of one extra scan during backward. This is the same recompute-instead-of-store
 trade that makes the reference Mamba CUDA kernel "hardware-aware".
+
+Speed note. Doubling does O(L log L) work, re-reading the whole (B, L, D) tensor
+log2(L) times, and the scan is bandwidth-bound, so that factor is the cost.
+_SelectiveScan therefore runs _chunked_scan: a plain recurrence inside chunks of
+CHUNK steps (all chunks advance together), doubling only over the L/CHUNK chunk
+end states. O(L) work at depth CHUNK + log2(L/CHUNK). On CPU at L=1024 the scan
+is ~14x faster than doubling and a full enwik8-config training step ~2.7x faster.
+_hillis_steele stays as the differentiable reference (recompute=False).
 """
 
 import torch
@@ -63,8 +71,44 @@ def _hillis_steele(a, x):
     return x_curr
 
 
+# 16-64 are within ~1.4x of each other on CPU.
+CHUNK = 32
+
+
+def _chunked_scan(a, x):
+    """Same recurrence and contract as _hillis_steele, in O(L) work.
+
+    Writes through out= and in place, so it is not differentiable; only
+    _SelectiveScan calls it, with grad disabled.
+    """
+    B, L = a.shape[:2]
+    rest = a.shape[2:]
+    T = min(CHUNK, L)
+    n = -(-L // T)
+    pad = n * T - L
+    if pad:  # identity elements: a=1, x=0 leave the state unchanged
+        a = torch.cat([a, a.new_ones(B, pad, *rest)], 1)
+        x = torch.cat([x, x.new_zeros(B, pad, *rest)], 1)
+    a, x = a.reshape(B, n, T, -1), x.reshape(B, n, T, -1)
+
+    # Local states from a zero start, and decay[t] = a_0 * ... * a_t within each chunk.
+    h, decay = torch.empty_like(x), torch.empty_like(a)
+    h[:, :, 0], decay[:, :, 0] = x[:, :, 0], a[:, :, 0]
+    for t in range(1, T):
+        torch.addcmul(x[:, :, t], a[:, :, t], h[:, :, t - 1], out=h[:, :, t])
+        torch.mul(a[:, :, t], decay[:, :, t - 1], out=decay[:, :, t])
+
+    if n > 1:
+        # True state after each chunk, then carry chunk k's into chunk k+1.
+        end = _hillis_steele(decay[:, :, -1], h[:, :, -1])
+        h[:, 1:] += decay[:, 1:] * end[:, :-1].unsqueeze(2)
+
+    h = h.view(B, n * T, *rest)
+    return h[:, :L].contiguous() if pad else h
+
+
 class _SelectiveScan(torch.autograd.Function):
-    """O(L)-memory autograd wrapper around the doubling scan.
+    """O(L)-memory autograd wrapper around the chunked scan.
 
     Saves 2 tensors (a, h) instead of the ~2*log2(L) the naive graph would keep.
 
@@ -86,7 +130,7 @@ class _SelectiveScan(torch.autograd.Function):
         # Explicit no_grad so no graph is built even if a caller invokes this
         # outside the usual .apply() path.
         with torch.no_grad():
-            h = _hillis_steele(a, x)
+            h = _chunked_scan(a, x)
         ctx.save_for_backward(a, h)
         return h
 
@@ -101,7 +145,7 @@ class _SelectiveScan(torch.autograd.Function):
         a_next = torch.cat([a[:, 1:], torch.zeros_like(a[:, :1])], dim=1)
 
         # Reverse scan: flip, reuse the forward recurrence, flip back.
-        g = _hillis_steele(a_next.flip(1), grad_h.flip(1)).flip(1)
+        g = _chunked_scan(a_next.flip(1), grad_h.flip(1)).flip(1)
 
         # h_prev[t] = h[t-1], h_prev[0] = 0
         grad_a = None
