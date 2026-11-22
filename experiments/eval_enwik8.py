@@ -1,5 +1,5 @@
 """
-Evaluate a finished enwik8 model on the test split.
+Evaluate a finished enwik8 model on the test split (--split val for validation).
 
     python -m experiments.eval_enwik8 --checkpoint results/train_state.pth --out eval.json
 
@@ -10,6 +10,9 @@ Evaluate a finished enwik8 model on the test split.
    chunk from a zero state, so the numbers differ only in how much context the
    model gets. The model was trained at 1024: does more context help, or break it?
    Also BPC by position inside the window, in 64-byte bins.
+4. With --sliding W: BPC with windows of W bytes overlapping by half, scoring each
+   window's second half, so every byte past the first W/2 sees at least W/2 of
+   context instead of the 0..W-1 a fresh chunk gives.
 
 Results are rewritten to --out after every measurement, so a timeout keeps what
 finished. Accepts a bare SSMNet state_dict or a train_state.pth; a transformer
@@ -36,7 +39,11 @@ parser.add_argument("--contexts", type=int, nargs="+", default=[1024, 2048, 4096
 parser.add_argument("--batch_tokens", type=int, default=2 ** 15)
 parser.add_argument("--positions", type=int, nargs="+", default=[1024, 4096, 16384, 65536])
 parser.add_argument("--delta_chunks", type=int, default=32, help="1024-byte chunks for part 1")
+parser.add_argument("--split", choices=["test", "val"], default="test")
+parser.add_argument("--sliding", type=int, help="window length for part 4; even, and dividing max(--contexts)")
 args = parser.parse_args()
+if args.sliding and (args.sliding % 2 or max(args.contexts) % args.sliding):
+    parser.error("--sliding must be even and divide max(--contexts)")
 
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 BIN = 64
@@ -66,8 +73,9 @@ else:
     model, _ = load_ssmnet(args.checkpoint, dev)
 model.eval()
 SSM = hasattr(model, "step")
-res = {"checkpoint": args.checkpoint, "step": ck.get("step"), "arch": targs.get("arch", "ssm")}
-data = Enwik8Dataset("test", seq_len=max(args.contexts), verbose=False).data
+res = {"checkpoint": args.checkpoint, "step": ck.get("step"), "arch": targs.get("arch", "ssm"),
+       "split": args.split}
+data = Enwik8Dataset(args.split, seq_len=max(args.contexts), verbose=False).data
 
 if SSM:
     x = data[:args.delta_chunks * 1024].view(-1, 1024).long().to(dev)
@@ -151,6 +159,20 @@ with torch.no_grad():
         res["bpc_by_position"][L] = pos.view(-1, BIN).mean(1).tolist() if L % BIN == 0 else pos.tolist()
         save()
         split = f" | first 1024 {pos[:1024].mean():.4f} | after {pos[1024:].mean():.4f}" if L > 1024 else ""
-        print(f"context {L:>5}  test BPC {pos.mean():.4f}{split}  ({time.time() - t0:.0f}s)", flush=True)
+        print(f"context {L:>5}  {args.split} BPC {pos.mean():.4f}{split}  ({time.time() - t0:.0f}s)", flush=True)
+
+    if args.sliding:
+        W, S = args.sliding, args.sliding // 2
+        # Windows start every S bytes and score their last S; the first also scores its first S.
+        # That covers exactly the n_bytes the context lengths above score.
+        win = data[:n_bytes + 1].unfold(0, W + 1, S)
+        bs, total, t0 = max(1, args.batch_tokens // W), 0.0, time.time()
+        for i in range(0, len(win), bs):
+            w = win[i:i + bs].long().to(dev)
+            nll = F.cross_entropy(model(w[:, :-1]).transpose(1, 2), w[:, 1:], reduction="none")
+            total += nll[:, S:].sum().item() + (nll[0, :S].sum().item() if i == 0 else 0.0)
+        res["bpc_sliding"] = {W: total / n_bytes / math.log(2)}
+        save()
+        print(f"sliding {W:>5}  {args.split} BPC {res['bpc_sliding'][W]:.4f}  ({time.time() - t0:.0f}s)", flush=True)
 
 print(f"wrote {args.out}")
