@@ -1,6 +1,6 @@
 # Interpretable State Space Models for Long-Horizon Sequence Modeling
 
-**Status:** Core implementation verified by tests; enwik8 training in progress.
+**Status:** Implementation complete. enwik8 results against a matched Transformer and a haystack ablation of `Δ` are below.
 **Tech Stack:** PyTorch
 
 ## 🚀 Project Overview
@@ -10,10 +10,13 @@ context; and a **parallel associative scan** so the linear recurrence
 `h_t = Ā h_{t-1} + B̄ x_t` trains without a Python loop over the sequence.
 
 ## 🛠️ Technical Implementation
-1. **Parallel Scan Engine** ([`models/ssm_scan.py`](models/ssm_scan.py)): a Hillis-Steele
-   doubling scan, `O(log L)` sequential depth and `O(L log L)` total work, with a custom
-   backward that keeps training memory `O(L)`. Verified against a sequential reference in
-   [`test_engine.py`](test_engine.py) (forward and backward, ragged lengths included).
+1. **Parallel Scan Engine** ([`models/ssm_scan.py`](models/ssm_scan.py)): a chunked scan.
+   It runs the plain recurrence inside chunks of 32 steps, with every chunk advancing at once, and
+   a Hillis-Steele doubling scan over the chunk boundaries. **`O(L)` total work** at a
+   sequential depth of `32 + log₂(L/32)`. The pure doubling scan (`O(log L)` depth,
+   `O(L log L)` work) stays as the differentiable reference. Both are verified against a
+   sequential reference in [`test_engine.py`](test_engine.py) (forward and backward, ragged
+   lengths included).
 2. **Selective Mechanism** ([`models/selective_ssm.py`](models/selective_ssm.py)):
    `Δ_t` is projected from the input and acts as an input-dependent forget gate.
 3. **Mechanistic Interpretability** ([`interpretability/visualize.py`](interpretability/visualize.py)):
@@ -70,8 +73,76 @@ optimization.
 
 ### enwik8 (byte-level LM)
 
-A first run on 2× T4 reached 1.7096 validation BPC (800 sequences) in 8,445 steps
+| | |
+| :--- | :--- |
+| Model | 1,888,512 params: `d_model=256`, 4 layers, `d_state=16`, context 1024 |
+| Hardware | 4× L4 via DDP, effective batch 32, no gradient checkpointing |
+| Training | 25,000 steps = 819M tokens (~9 epochs), the full cosine schedule, in ~10.6 h over three resumed sessions |
+| **Test BPC** | **1.606** on the full 5 MB test split (1024-byte chunks, each from a zero state) |
+| Validation BPC | 1.605 on the full 5 MB validation split; 1.5905 on the 400 sequences training scores |
+| Peak memory | 6.3 GB/GPU |
+| Throughput | 21.5k tok/s |
+
+Val BPC every 1k steps over the last 10k: 1.6175 → 1.6097 → 1.6048 → 1.6005 → 1.5975 →
+1.5938 → 1.5924 → 1.5913 → 1.5907 → **1.5905**. It has converged: the last 3k steps gained 2 mBPC as the
+learning rate reached zero, and the train-val gap held at ~0.06, so the model is limited by
+its size, not by overfitting. Training longer at this size won't help.
+
+An earlier run on 2× T4 reached 1.7096 validation BPC (800 sequences) in 8,445 steps
 before its time budget ran out.
+
+#### Against a parameter-matched Transformer
+
+`train_enwiki.py --arch transformer`: `d_model=192`, 4 layers, 4 heads, pre-norm, no dropout,
+sinusoidal positions. Same data, 819M tokens, effective batch, LR schedule and weight decay
+as the SSM; neither model's LR was tuned. Test BPC from
+[`experiments/eval_enwik8.py`](experiments/eval_enwik8.py), over the same 4,997,120 test
+bytes at every context length, each chunk from a zero state. The last column slides a
+1,024-byte window with stride 512 and scores each window's second half, so every byte past
+the first window sees 512 to 1,023 bytes of context:
+
+| Model | Params | 4× L4 training | 1k | 2k | 4k | 8k | 1k sliding |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| SSM, trained at 1k | 1,888,512 | 21.5k tok/s, 10.6 h | 1.606 | 1.595 | 1.590 | 1.588 | |
+| Transformer, trained at 1k | 1,878,400 | 828k tok/s, 0.28 h | **1.592** | 3.75 | 4.90 | 5.51 | **1.535** |
+
+- On isolated 1k chunks the Transformer is better by 0.014 BPC. That understates its lead,
+  because each chunk starts cold and the Transformer is much worse with little context:
+  1.97 BPC on a chunk's first 64 bytes against the SSM's 1.84, but 1.53 against 1.58 past
+  byte 640.
+- Sliding windows remove the cold start. At 1.535 the Transformer is 0.05 BPC ahead of the
+  SSM's best at any context length.
+- The SSM keeps improving with context it never saw in training. Bytes past position 1,024
+  score 1.584. That and flat-cost decoding (below) are its advantages here, not BPC.
+- The Transformer's collapse past 1k comes from positions its encoding never saw, not from
+  attention.
+- A Transformer trained from scratch at 8k with the same recipe and the same tokens per step
+  (4 × 8,192) did worse everywhere: 2.07 test BPC at 8k, 2.09 at 1k. Both runs reached ~3.7
+  train BPC by step 500. At step 2,900 the 1k run was at 2.11 and the 8k run still at 3.36,
+  and it finished at 2.09 validation against 1.67. The likely cause is attention dilution:
+  attention starts near-uniform over 8× as many positions, so the signal to attend to recent
+  bytes is weaker. A context-length warmup is the usual fix. This is a recipe failure, not a
+  capacity result, so it isn't in the table.
+- The 38× training-speed gap is this repo's pure-PyTorch scan, not the architecture. See
+  the chunked scan under [Honest complexity accounting](#honest-complexity-accounting).
+
+The validation split ranks the isolated-chunk scores the other way: SSM 1.605, Transformer
+1.629. The SSM scores the same on both splits (1.84 on the first 64 bytes, 1.58 past byte
+640). The Transformer's cold start is the same too (1.97), but past byte 640 it gets 1.57 on
+validation against 1.53 on test, which isn't enough to pay for the cold start. With sliding
+windows the Transformer gets 1.577 on validation. That's still ahead of the SSM, but by
+~0.006 rather than 0.05: the SSM scores 1.583 past byte 640, and its long-context
+validation score wasn't measured.
+`train_enwiki.py`'s "best val" exaggerates this further. It scores only the first 400
+validation chunks (410 KB), where the SSM gets 1.5905 and the Transformer 1.668.
+
+**Recurrent decoding is flat.** On one L4, `step()` costs 2.8 ms/token at every position from
+1k to 64k, while one forward over the whole prefix costs 77 ms at 1k and 8.1 s at 64k.
+
+**Where Δ opens in real text.** Mean `Δ` by input byte, relative to each layer's mean: newline
+1.07-1.43× in all four layers and `[` 1.06-1.17×, against 0.69-0.85× for `]` and `|`. A large `Δ`
+overwrites the state, so this reads as resetting at line starts and link openings and holding
+the state through link and table internals. That's an interpretation; it hasn't been tested.
 
 #### Throughput: 3.85× from two changes
 
@@ -79,6 +150,7 @@ before its time budget ran out.
 | :--- | ---: | ---: | ---: |
 | 1× T4, `d_state=32`, batch 8 | 8,192 | 4.5 | 1.8k |
 | 2× T4, `d_state=16`, batch 16/GPU | 32,768 | 4.7 | **7.0k** |
+| 4× L4, `d_state=16`, batch 8/GPU, no checkpointing | 32,768 | 1.5 | **21.5k** |
 
 Two independent ~2× wins. DDP scales near-linearly here because the model is tiny (~8 MB
 of gradients) while activations are huge, so the all-reduce is negligible against 4.7 s of
@@ -141,21 +213,59 @@ compare), advancing a stage as soon as its loss drops below a threshold.
 
 ![Interpretability Heatmap](interpretability_plot.png)
 
-A large `Δ` shrinks `bar_A = exp(Δ·A)` (flushing the state) and grows `bar_B = Δ·B`
-(writing this input). A near-zero `Δ` makes `bar_A ≈ 1` and `bar_B ≈ 0`, which carries the
-state through untouched. That is the selective-copy mechanism the layer is built for, and
-the plot shows `Δ` per token and per channel over a haystack sequence to look for it.
+**An input-dependent `Δ` is what lets recall extrapolate.** Sixteen models were trained with
+the length curriculum to 1,024 on 4× L4. Eight used `Δ` as usual and eight used
+`train.py --fixed_dt`, which zeroes and freezes `dt_proj.weight`. That makes `Δ` a learned
+per-channel constant, while `B` and `C` stay input-dependent. Held-out recall over 256
+needles per length:
 
-It needs a trained checkpoint. The same plot from an untrained model is flat at
-`Δ = 0.0202 ± 0.0002` with no structure, which is exactly what the first version of this
-figure showed, since `load_state_dict` was commented out.
+| | 1,024 (trained) | 4,096 | 16,384 |
+| :--- | ---: | ---: | ---: |
+| Input-dependent `Δ`, 8 seeds | 100% | 99.7% (98-100) | 84% (41-98) |
+| Fixed `Δ`, 8 seeds | 100% | 47% (44-52) | 11% (9-12) |
+
+At the training length the gate is optional. Beyond it, fixed `Δ` has a hard memory horizon.
+On seed 0 at `L=4,096` it finds every needle within 1.5k tokens of the query, 10 of 40
+between 1.5k and 2.5k, and 2 of 41 beyond that. Its slowest channel forgets on a ~1k-token
+timescale in every seed. That is `1/dt_min` from initialization, which training never moved
+because 1k already covered the task. The input-dependent models probed find every needle
+at every distance up to 4k.
+
+**The gate lives in a handful of channels.** In the three input-dependent models probed
+(seeds 0, 2 and 5), a few channels in one layer hold `Δ ≈ 0` on filler tokens. That gives
+them memory horizons of 34k to 290M tokens, so their state is effectively frozen. The same
+channels spike 13× to 10⁶× at the key. That's at most 5 of 128 channels, in layer 0 for
+seeds 0 and 5 and in layer 1 for seed 2.
+
+This is the selective-copy mechanism as designed. A large `Δ` shrinks `bar_A = exp(Δ·A)`
+(flushing the state) and grows `bar_B = Δ·B` (writing this input). A near-zero `Δ` makes
+`bar_A ≈ 1` and `bar_B ≈ 0`, which carries the state through untouched.
+
+Averaged over channels, which is what `visualize.py`'s selectivity ratio does, the spike is
+~1× in 5 of 8 seeds. The channel mean hides the mechanism, so read the per-channel heatmap,
+not the average. The plot above is one earlier model, and its stripe across most channels
+does not hold across seeds.
+
+For contrast, the same plot from an untrained model is flat at `Δ = 0.0202 ± 0.0002` with
+no structure, which is exactly what the first version of this figure showed,
+since `load_state_dict` was commented out.
+
+This is a **regression-tested property**: `test_e2e.py::test_e2e_delta_holds_memory_on_filler`.
+It starts `Δ` in [0.1, 1], so at first every channel forgets within ~10 tokens of a 32-token
+sequence. It trains until the task is solved, then asserts two things: some channel holds its
+state on filler for over 1,000 tokens, and recall holds at 4× the training length. Fixed `Δ`
+solves the same task by stretching its memory to 14-25 tokens, and fails both checks
+(50-64% recall at 128).
+
+A first draft of the test asserted that the channel-mean `Δ` at the key exceeds 3× the
+median. That isn't what the model needs, and whether it passed depended on the seed.
 
 ### Honest complexity accounting
 
 | | This repo | Reference Mamba |
 | :--- | :--- | :--- |
-| Scan sequential depth | `O(log L)` | `O(L)`, but fused |
-| Scan total work | `O(L log L)` | `O(L)` |
+| Scan sequential depth | `32 + log₂(L/32)` (chunked) | `O(L)`, but fused |
+| Scan total work | `O(L)` (chunked) | `O(L)` |
 | Training activation memory | `O(L)` ✅ | `O(L)` |
 | Autoregressive inference | `O(1)` per token ✅ | `O(1)` per token |
 
@@ -191,9 +301,21 @@ trade the reference Mamba CUDA kernel makes.
 Jacobian in float64, asserts the recompute and naive paths give identical gradients
 (agreement to 4e-15), and measures the saved-tensor counts above directly.
 
-What's left against reference Mamba is the doubling scan's `O(L log L)` total work and the
-constant factor: this still materializes `bar_A`, `scan_x` and `h` at
-`(B, L, d_inner·d_state)`, which a fused kernel never writes out.
+**The chunked scan closes the total-work gap.** Doubling re-reads the whole
+`(B, L, d_inner·d_state)` tensor `log₂L` times, and the scan is bandwidth-bound, so that
+factor was the cost. `_SelectiveScan` now runs `_chunked_scan`. Inside chunks of 32 steps it
+runs the plain recurrence, with all chunks advancing together. It doubles only over the
+`L/32` chunk end states, then makes one pass to carry each chunk's incoming state through
+it. On CPU at the enwik8 config (`L=1024`), the scan alone is ~14× faster and a full
+forward + backward is 2.7-2.9× faster. Gradients match the doubling scan to 1e-6 relative,
+and the saved-tensor count is still 2. On one L4, a full training step at that config
+(batch 8) drops from 1,484 ms to 346 ms (4.3×) and peak memory from 6.25 to 5.50 GB. At
+`L=8192`, batch 1, the step is 5.2× faster. Test BPC is unchanged (1.605954 against
+1.605958). The 21.5k tok/s above predates this. The step times suggest ~90k tok/s, about 9×
+short of the Transformer, but no training run has measured it.
+
+What's left against reference Mamba is the constant factor. This still materializes
+`bar_A`, `scan_x` and `h` at `(B, L, d_inner·d_state)`, which a fused kernel never writes out.
 
 ## 💻 Usage
 
