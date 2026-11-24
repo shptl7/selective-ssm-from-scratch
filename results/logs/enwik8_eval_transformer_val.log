@@ -1,0 +1,4 @@
+### timeout --foreground 25m /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/inputs/prev-run/results/tf_train_state.pth --split val --contexts 1024 --out /workspace/out/results/enwik8_eval_transformer_val.json
+context  1024  val BPC 1.6288  (12s)
+wrote /workspace/out/results/enwik8_eval_transformer_val.json
+### exit 0

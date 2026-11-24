@@ -1,0 +1,45 @@
+### timeout --foreground 10m /usr/bin/python3 train.py --seq_len 1024 --max_steps_per_stage 1500 --seed 5 --checkpoint /workspace/out/results/haystack_selective_seed5.pth
+🚀 Running on cuda
+   target seq_len=1024 vocab=64 d_model=64 n_layers=2 d_state=16
+   curriculum: 32 -> 64 -> 128 -> 256 -> 512 -> 1024
+   uniform loss = 4.078 (a flat loss here means still on the plateau)
+
+🧠 74,304 parameters
+
+🔥 Starting Training...
+   [L=32] step 1     loss 4.4634 (still on plateau)
+   [L=32] step 250   loss 3.5272
+✅ [L=32] solved at step 386 | held-out recall 100.0% (chance 1.7%) | 5s
+💾 Saved /workspace/out/results/haystack_selective_seed5.pth
+
+   [L=64] step 1     loss 0.0079
+✅ [L=64] solved at step 100 | held-out recall 100.0% (chance 1.7%) | 3s
+💾 Saved /workspace/out/results/haystack_selective_seed5.pth
+
+   [L=128] step 1     loss 0.0053
+✅ [L=128] solved at step 100 | held-out recall 100.0% (chance 1.7%) | 7s
+💾 Saved /workspace/out/results/haystack_selective_seed5.pth
+
+   [L=256] step 1     loss 0.0040
+✅ [L=256] solved at step 100 | held-out recall 100.0% (chance 1.7%) | 16s
+💾 Saved /workspace/out/results/haystack_selective_seed5.pth
+
+   [L=512] step 1     loss 0.0033
+✅ [L=512] solved at step 100 | held-out recall 100.0% (chance 1.7%) | 35s
+💾 Saved /workspace/out/results/haystack_selective_seed5.pth
+
+   [L=1024] step 1     loss 0.0026
+✅ [L=1024] solved at step 100 | held-out recall 100.0% (chance 1.7%) | 77s
+💾 Saved /workspace/out/results/haystack_selective_seed5.pth
+
+==============================================================
+🔎 Final held-out recall at seq_len=1024: 100.0% (chance 1.7%)
+   886 total steps in 2.5 min
+🎉 SUCCESS: Needle retrieval solved at the target length.
+### exit 0
+### /usr/bin/python3 /workspace/tmp/haystack_probe.py /workspace/out/results/haystack_selective_seed5.pth /workspace/out/results/haystack_selective_seed5.json 1024 4096 16384
+L=  1024  recall 100.0%  (n=256, chance 1.7%)
+L=  4096  recall  98.0%  (n=256, chance 1.7%)
+L= 16384  recall  41.0%  (n=256, chance 1.7%)
+selectivity per layer: 0.6x 1.0x
+### exit 0

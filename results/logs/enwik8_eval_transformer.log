@@ -1,0 +1,5 @@
+context  1024  test BPC 1.5920  (12s)
+context  2048  test BPC 3.7525 | first 1024 1.5910 | after 5.9139  (30s)
+context  4096  test BPC 4.9000 | first 1024 1.5939 | after 6.0021  (58s)
+context  8192  test BPC 5.5116 | first 1024 1.5905 | after 6.0718  (113s)
+wrote /workspace/out/results/enwik8_eval_transformer.json

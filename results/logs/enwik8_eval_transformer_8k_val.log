@@ -1,0 +1,2 @@
+context  8192  val BPC 2.0983 | first 1024 2.1366 | after 2.0929  (113s)
+wrote /workspace/out/results/enwik8_eval_transformer_8k_val.json

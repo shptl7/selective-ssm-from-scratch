@@ -1,0 +1,6 @@
+context  1024  test BPC 2.0920  (12s)
+context  2048  test BPC 2.0795 | first 1024 2.0907 | after 2.0683  (30s)
+context  4096  test BPC 2.0722 | first 1024 2.0938 | after 2.0650  (58s)
+context  8192  test BPC 2.0697 | first 1024 2.0962 | after 2.0659  (113s)
+sliding  8192  test BPC 2.0669  (225s)
+wrote /workspace/out/results/enwik8_eval_transformer_8k.json

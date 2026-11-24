@@ -1,0 +1,154 @@
+torch 2.11.0+cu130 | cuda available: True
+device: NVIDIA L4
+QUICK=1: slow convergence tests will be skipped
+
+======================================================================
+▶  test_engine.py - parallel scan: correctness, gradients, O(L) memory
+======================================================================
+🔬 test_custom_backward_gradcheck
+  L=1    gradcheck OK
+  L=2    gradcheck OK
+  L=5    gradcheck OK
+  L=16   gradcheck OK
+  L=23   gradcheck OK
+  L=70   gradcheck OK
+  ✅ passed
+🔬 test_custom_backward_matches_reference_paths
+  vs autograd-loop  da=3.553e-15 dx=8.882e-16
+  vs sequential     da=3.553e-15 dx=4.441e-16
+  ✅ passed
+🔬 test_double_backward_errors_loudly
+  ✅ passed
+🔬 test_saved_tensor_count_is_constant
+  L=64     recompute saves 2   | naive graph saves 24
+  L=512    recompute saves 2   | naive graph saves 36
+  L=4096   recompute saves 2   | naive graph saves 48
+  ✅ passed
+🔬 test_scan_correctness
+  L=1     max diff 0.000e+00
+  L=2     max diff 1.192e-07
+  L=3     max diff 1.192e-07
+  L=5     max diff 1.192e-07
+  L=8     max diff 1.192e-07
+  L=16    max diff 1.192e-07
+  L=17    max diff 1.192e-07
+  L=31    max diff 2.384e-07
+  L=64    max diff 2.384e-07
+  L=127   max diff 2.384e-07
+  L=512   max diff 2.384e-07
+  ✅ passed
+🔬 test_scan_decay_regime
+  decay L=1024  max diff 9.537e-07
+  decay L=4096  max diff 9.537e-07
+  ✅ passed
+🔬 test_scan_gradients_match
+  grad wrt a: max diff 7.153e-07
+  grad wrt x: max diff 2.384e-07
+  ✅ passed
+
+7/7 passed
+
+======================================================================
+▶  test_layer.py - SelectiveSSM: shapes, gradient reach, internals
+======================================================================
+  ✅ test_layer_backward_reaches_every_parameter
+  ✅ test_layer_handles_length_one
+  ✅ test_layer_internals_shapes
+  ✅ test_layer_shape
+
+4/4 passed
+
+======================================================================
+▶  test_step.py - forward() vs step() equivalence (correctness oracle)
+======================================================================
+🔬 test_cache_shapes_and_growth
+  ✅ passed
+🔬 test_conv_state_warmup_matches_left_padding
+  ✅ passed
+🔬 test_equivalence_float32
+  float32 max diff 5.960e-07
+  ✅ passed
+🔬 test_equivalence_various_d_conv
+  d_conv=2 max diff 1.249e-16
+  d_conv=3 max diff 5.551e-17
+  d_conv=4 max diff 8.327e-17
+  d_conv=8 max diff 5.551e-17
+  ✅ passed
+🔬 test_layer_recurrent_equivalence
+  layer  max diff 8.327e-17
+  ✅ passed
+🔬 test_network_recurrent_equivalence
+  network max diff 6.661e-16
+  ✅ passed
+
+6/6 passed
+
+======================================================================
+▶  test_regressions.py - regressions for previously-fixed bugs
+======================================================================
+  ✅ test_conv_applied_once
+  ✅ test_dt_init_gives_long_memory
+  ✅ test_dt_init_spans_timescales
+  ✅ test_grad_checkpoint_is_noop_in_eval
+  ✅ test_grad_checkpoint_matches_plain_forward
+  ✅ test_haystack_length_is_exact
+  ✅ test_haystack_target_masks_all_but_last
+  ✅ test_infer_config_rejects_junk
+  ✅ test_infer_config_roundtrip
+  ✅ test_infer_config_roundtrip_nondefault
+  ✅ test_positional_encoding_preserves_shape
+  ✅ test_selective_ssm_is_causal
+  ✅ test_ssmnet_forward_backward
+  ✅ test_strict_load_rejects_mismatch
+  ✅ test_transformer_is_causal
+  ✅ test_transformer_output_shape_batch_one
+  ✅ test_transformer_positions_differ
+
+17/17 passed
+
+======================================================================
+▶  test_e2e.py - end-to-end: does the assembled system actually learn
+======================================================================
+🔬 test_e2e_checkpoint_roundtrip
+  reload max logit diff 0.000e+00, config {'vocab_size': 64, 'd_model': 48, 'n_layers': 2, 'd_state': 8, 'd_conv': 4, 'expand': 2}
+  ✅ passed
+🔬 test_e2e_decoding_modes_agree
+  24 tokens, first 8: refeed=[2, 50, 34, 22, 58, 54, 47, 3] recurrent=[2, 50, 34, 22, 58, 54, 47, 3]
+  ✅ passed
+🔬 test_e2e_delta_holds_memory_on_filler
+  skipped (QUICK=1)
+  ✅ passed
+🔬 test_e2e_generalizes_on_haystack
+  skipped (QUICK=1)
+  ✅ passed
+🔬 test_e2e_generate_cli
+  --mode recurrent: exit 0, timing reported
+  --mode refeed: exit 0, timing reported
+  ✅ passed
+🔬 test_e2e_language_modeling_learns
+  loss 0.0007 vs uniform baseline 3.4657 (BPC 0.001)
+  ✅ passed
+🔬 test_e2e_missing_checkpoint_fails_loudly
+  exit 1 on missing checkpoint (correct)
+  ✅ passed
+🔬 test_e2e_overfit_single_haystack_batch
+  skipped (QUICK=1)
+  ✅ passed
+🔬 test_e2e_training_memory_is_linear
+  L=64    saved tensors: 79
+  L=256   saved tensors: 79
+  L=1024  saved tensors: 79
+  ✅ passed
+
+9/9 passed
+
+======================================================================
+SUMMARY
+======================================================================
+  ✅ PASS  test_engine.py             12.2s
+  ✅ PASS  test_layer.py               2.2s
+  ✅ PASS  test_step.py                2.2s
+  ✅ PASS  test_regressions.py         5.4s
+  ✅ PASS  test_e2e.py                16.8s
+
+5/5 suites passed in 38.8s

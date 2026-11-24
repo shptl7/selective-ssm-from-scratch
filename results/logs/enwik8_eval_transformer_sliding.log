@@ -1,0 +1,5 @@
+### timeout --foreground 25m /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/inputs/prev-run/results/tf_train_state.pth --contexts 1024 --sliding 1024 --out /workspace/out/results/enwik8_eval_transformer_sliding.json
+context  1024  test BPC 1.5920  (12s)
+sliding  1024  test BPC 1.5352  (24s)
+wrote /workspace/out/results/enwik8_eval_transformer_sliding.json
+### exit 0

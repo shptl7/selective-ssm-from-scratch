@@ -1,0 +1,17 @@
+### timeout --foreground 25m /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/inputs/prev-run/results/train_state.pth --contexts 1024 --positions 1024 16384 65536 --out /workspace/out/results/enwik8_eval_ssm_chunked.json
+mean Delta by input byte, relative to the layer mean:
+  space     L0  1.03  L1  1.04  L2  1.00  L3  0.96
+  newline   L0  1.07  L1  1.43  L2  1.15  L3  1.28
+  [         L0  1.17  L1  1.06  L2  1.11  L3  1.14
+  ]         L0  0.77  L1  0.74  L2  0.84  L3  0.72
+  |         L0  0.75  L1  0.78  L2  0.85  L3  0.69
+  <>        L0  0.85  L1  0.87  L2  0.76  L3  1.00
+  digit     L0  0.99  L1  0.72  L2  0.71  L3  0.93
+  letter    L0  1.01  L1  1.01  L2  1.01  L3  1.02
+  other     L0  0.91  L1  0.92  L2  0.94  L3  0.90
+position   1024  recurrent    2.77 ms/token | refeed     12.98 ms/token
+position  16384  recurrent    2.78 ms/token | refeed    232.87 ms/token
+position  65536  recurrent    2.78 ms/token | refeed   1013.25 ms/token
+context  1024  test BPC 1.6060  (71s)
+wrote /workspace/out/results/enwik8_eval_ssm_chunked.json
+### exit 0

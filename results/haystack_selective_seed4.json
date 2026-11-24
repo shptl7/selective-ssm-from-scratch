@@ -1,0 +1,13 @@
+{
+ "checkpoint": "/workspace/out/results/haystack_selective_seed4.pth",
+ "chance": 0.01694915254237288,
+ "recall": {
+  "1024": 1.0,
+  "4096": 0.99609375,
+  "16384": 0.93359375
+ },
+ "selectivity": [
+  17.51882553100586,
+  1.0007301568984985
+ ]
+}

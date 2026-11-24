@@ -1,0 +1,45 @@
+### timeout --foreground 10m /usr/bin/python3 train.py --seq_len 1024 --max_steps_per_stage 1500 --seed 0 --checkpoint /workspace/out/results/haystack_selective_seed0.pth
+🚀 Running on cuda
+   target seq_len=1024 vocab=64 d_model=64 n_layers=2 d_state=16
+   curriculum: 32 -> 64 -> 128 -> 256 -> 512 -> 1024
+   uniform loss = 4.078 (a flat loss here means still on the plateau)
+
+🧠 74,304 parameters
+
+🔥 Starting Training...
+   [L=32] step 1     loss 4.4049 (still on plateau)
+   [L=32] step 250   loss 4.1205 (still on plateau)
+✅ [L=32] solved at step 458 | held-out recall 100.0% (chance 1.7%) | 6s
+💾 Saved /workspace/out/results/haystack_selective_seed0.pth
+
+   [L=64] step 1     loss 0.0092
+✅ [L=64] solved at step 100 | held-out recall 100.0% (chance 1.7%) | 3s
+💾 Saved /workspace/out/results/haystack_selective_seed0.pth
+
+   [L=128] step 1     loss 0.0052
+✅ [L=128] solved at step 100 | held-out recall 100.0% (chance 1.7%) | 7s
+💾 Saved /workspace/out/results/haystack_selective_seed0.pth
+
+   [L=256] step 1     loss 0.0032
+✅ [L=256] solved at step 100 | held-out recall 100.0% (chance 1.7%) | 16s
+💾 Saved /workspace/out/results/haystack_selective_seed0.pth
+
+   [L=512] step 1     loss 0.0027
+✅ [L=512] solved at step 100 | held-out recall 100.0% (chance 1.7%) | 35s
+💾 Saved /workspace/out/results/haystack_selective_seed0.pth
+
+   [L=1024] step 1     loss 0.0019
+✅ [L=1024] solved at step 100 | held-out recall 100.0% (chance 1.7%) | 77s
+💾 Saved /workspace/out/results/haystack_selective_seed0.pth
+
+==============================================================
+🔎 Final held-out recall at seq_len=1024: 100.0% (chance 1.7%)
+   958 total steps in 2.5 min
+🎉 SUCCESS: Needle retrieval solved at the target length.
+### exit 0
+### /usr/bin/python3 /workspace/tmp/haystack_probe.py /workspace/out/results/haystack_selective_seed0.pth /workspace/out/results/haystack_selective_seed0.json 1024 4096 16384
+L=  1024  recall 100.0%  (n=256, chance 1.7%)
+L=  4096  recall 100.0%  (n=256, chance 1.7%)
+L= 16384  recall  87.1%  (n=256, chance 1.7%)
+selectivity per layer: 11.3x 1.0x
+### exit 0

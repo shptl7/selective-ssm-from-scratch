@@ -1,0 +1,216 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+🚀 DDP on 4 GPUs: cuda:0
+   cuda:0 = NVIDIA L4
+   cuda:1 = NVIDIA L4
+   cuda:2 = NVIDIA L4
+   cuda:3 = NVIDIA L4
+   context 1024 | batch 8/GPU = 32 effective | lr 4.00e-04
+   d_model=256 n_layers=4 d_state=16
+   scan channels = 8,192 -> one intermediate is 256 MB
+   grad_checkpoint=False | budget 3.6h
+📊 Loaded train set: 90000000 tokens
+📊 Loaded val set: 5000000 tokens
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank0]:[W1106 15:00:13.496443730 ProcessGroupNCCL.cpp:5188] Guessing device ID based on global rank. This can cause a hang if rank to GPU mapping is heterogeneous. You can specify device_id in init_process_group()
+🧠 Model Parameters: 1,888,512
+⚙️  Weight decay on 43 tensors, excluded from 8
+♻️  Resumed from /workspace/inputs/prev-run/results/train_state.pth at step 7000 (best val loss 1.1827)
+
+🔥 Training...
+
+   step 7050    loss 1.1539 | BPC 1.6647 | lr 3.34e-04 | 21.8k tok/s | peak 6.3 GB | eta 7.5h
+   step 7100    loss 1.1682 | BPC 1.6854 | lr 3.33e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.4h
+   step 7150    loss 1.1613 | BPC 1.6754 | lr 3.32e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.4h
+   step 7200    loss 1.1619 | BPC 1.6763 | lr 3.31e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.4h
+   step 7250    loss 1.1780 | BPC 1.6996 | lr 3.30e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.4h
+   step 7300    loss 1.1672 | BPC 1.6839 | lr 3.29e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.3h
+   step 7350    loss 1.1539 | BPC 1.6648 | lr 3.28e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.3h
+   step 7400    loss 1.1443 | BPC 1.6509 | lr 3.27e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.3h
+   step 7450    loss 1.1554 | BPC 1.6669 | lr 3.26e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.3h
+   step 7500    loss 1.1533 | BPC 1.6638 | lr 3.25e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.3h
+   step 7550    loss 1.1733 | BPC 1.6927 | lr 3.24e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.2h
+   step 7600    loss 1.1522 | BPC 1.6623 | lr 3.23e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.2h
+   step 7650    loss 1.1697 | BPC 1.6876 | lr 3.22e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.2h
+   step 7700    loss 1.1453 | BPC 1.6523 | lr 3.21e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.2h
+   step 7750    loss 1.1580 | BPC 1.6706 | lr 3.20e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.2h
+   step 7800    loss 1.1679 | BPC 1.6849 | lr 3.19e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.1h
+   step 7850    loss 1.1594 | BPC 1.6726 | lr 3.18e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.1h
+   step 7900    loss 1.1527 | BPC 1.6629 | lr 3.17e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.1h
+   step 7950    loss 1.1490 | BPC 1.6577 | lr 3.15e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.1h
+   step 8000    loss 1.1509 | BPC 1.6604 | lr 3.14e-04 | 21.9k tok/s | peak 6.3 GB | eta 7.1h
+📊 step 8000 | val loss 1.1737 | val BPC 1.6933  ⭐ best
+💾 Saved /workspace/out/results/best_enwik8_model.pth (val BPC 1.6933)
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+   step 8050    loss 1.1598 | BPC 1.6732 | lr 3.13e-04 | 21.5k tok/s | peak 6.3 GB | eta 7.2h
+   step 8100    loss 1.1489 | BPC 1.6575 | lr 3.12e-04 | 21.5k tok/s | peak 6.3 GB | eta 7.2h
+   step 8150    loss 1.1574 | BPC 1.6698 | lr 3.11e-04 | 21.5k tok/s | peak 6.3 GB | eta 7.1h
+   step 8200    loss 1.1585 | BPC 1.6713 | lr 3.10e-04 | 21.5k tok/s | peak 6.3 GB | eta 7.1h
+   step 8250    loss 1.1754 | BPC 1.6957 | lr 3.09e-04 | 21.6k tok/s | peak 6.3 GB | eta 7.1h
+   step 8300    loss 1.1441 | BPC 1.6506 | lr 3.08e-04 | 21.6k tok/s | peak 6.3 GB | eta 7.0h
+   step 8350    loss 1.1492 | BPC 1.6580 | lr 3.07e-04 | 21.6k tok/s | peak 6.3 GB | eta 7.0h
+   step 8400    loss 1.1362 | BPC 1.6392 | lr 3.06e-04 | 21.6k tok/s | peak 6.3 GB | eta 7.0h
+   step 8450    loss 1.1452 | BPC 1.6521 | lr 3.05e-04 | 21.6k tok/s | peak 6.3 GB | eta 7.0h
+   step 8500    loss 1.1432 | BPC 1.6493 | lr 3.04e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.9h
+   step 8550    loss 1.1338 | BPC 1.6358 | lr 3.03e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.9h
+   step 8600    loss 1.1577 | BPC 1.6702 | lr 3.01e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.9h
+   step 8650    loss 1.1574 | BPC 1.6697 | lr 3.00e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.9h
+   step 8700    loss 1.1343 | BPC 1.6365 | lr 2.99e-04 | 21.7k tok/s | peak 6.3 GB | eta 6.9h
+   step 8750    loss 1.1305 | BPC 1.6310 | lr 2.98e-04 | 21.7k tok/s | peak 6.3 GB | eta 6.8h
+   step 8800    loss 1.1406 | BPC 1.6456 | lr 2.97e-04 | 21.7k tok/s | peak 6.3 GB | eta 6.8h
+   step 8850    loss 1.1289 | BPC 1.6287 | lr 2.96e-04 | 21.7k tok/s | peak 6.3 GB | eta 6.8h
+   step 8900    loss 1.1408 | BPC 1.6458 | lr 2.95e-04 | 21.7k tok/s | peak 6.3 GB | eta 6.8h
+   step 8950    loss 1.1383 | BPC 1.6422 | lr 2.94e-04 | 21.7k tok/s | peak 6.3 GB | eta 6.7h
+   step 9000    loss 1.1509 | BPC 1.6604 | lr 2.93e-04 | 21.7k tok/s | peak 6.3 GB | eta 6.7h
+📊 step 9000 | val loss 1.1634 | val BPC 1.6784  ⭐ best
+💾 Saved /workspace/out/results/best_enwik8_model.pth (val BPC 1.6784)
+   step 9050    loss 1.1117 | BPC 1.6039 | lr 2.91e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.8h
+   step 9100    loss 1.1417 | BPC 1.6471 | lr 2.90e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.7h
+   step 9150    loss 1.1379 | BPC 1.6416 | lr 2.89e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.7h
+   step 9200    loss 1.1401 | BPC 1.6448 | lr 2.88e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.7h
+   step 9250    loss 1.1350 | BPC 1.6375 | lr 2.87e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.7h
+   step 9300    loss 1.1206 | BPC 1.6167 | lr 2.86e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.6h
+   step 9350    loss 1.1462 | BPC 1.6536 | lr 2.84e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.6h
+   step 9400    loss 1.1516 | BPC 1.6613 | lr 2.83e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.6h
+   step 9450    loss 1.1441 | BPC 1.6505 | lr 2.82e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.6h
+   step 9500    loss 1.1350 | BPC 1.6374 | lr 2.81e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.5h
+   step 9550    loss 1.1244 | BPC 1.6222 | lr 2.80e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.5h
+   step 9600    loss 1.1371 | BPC 1.6405 | lr 2.79e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.5h
+   step 9650    loss 1.1262 | BPC 1.6247 | lr 2.77e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.5h
+   step 9700    loss 1.1505 | BPC 1.6598 | lr 2.76e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.5h
+   step 9750    loss 1.1230 | BPC 1.6201 | lr 2.75e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.4h
+   step 9800    loss 1.1016 | BPC 1.5892 | lr 2.74e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.4h
+   step 9850    loss 1.1137 | BPC 1.6067 | lr 2.73e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.4h
+   step 9900    loss 1.1155 | BPC 1.6094 | lr 2.71e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.4h
+   step 9950    loss 1.1494 | BPC 1.6582 | lr 2.70e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.3h
+   step 10000   loss 1.1403 | BPC 1.6451 | lr 2.69e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.3h
+📊 step 10000 | val loss 1.1537 | val BPC 1.6644  ⭐ best
+💾 Saved /workspace/out/results/best_enwik8_model.pth (val BPC 1.6644)
+   step 10050   loss 1.1178 | BPC 1.6126 | lr 2.68e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.3h
+   step 10100   loss 1.1192 | BPC 1.6146 | lr 2.67e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.3h
+   step 10150   loss 1.1300 | BPC 1.6302 | lr 2.65e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.3h
+   step 10200   loss 1.1340 | BPC 1.6360 | lr 2.64e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.3h
+   step 10250   loss 1.1252 | BPC 1.6234 | lr 2.63e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.2h
+   step 10300   loss 1.1235 | BPC 1.6208 | lr 2.62e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.2h
+   step 10350   loss 1.1147 | BPC 1.6082 | lr 2.61e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.2h
+   step 10400   loss 1.1347 | BPC 1.6370 | lr 2.59e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.2h
+   step 10450   loss 1.1020 | BPC 1.5899 | lr 2.58e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.2h
+   step 10500   loss 1.1160 | BPC 1.6100 | lr 2.57e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.1h
+   step 10550   loss 1.1168 | BPC 1.6112 | lr 2.56e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.1h
+   step 10600   loss 1.1186 | BPC 1.6138 | lr 2.54e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.1h
+   step 10650   loss 1.1047 | BPC 1.5937 | lr 2.53e-04 | 21.5k tok/s | peak 6.3 GB | eta 6.1h
+   step 10700   loss 1.1276 | BPC 1.6267 | lr 2.52e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.0h
+   step 10750   loss 1.1227 | BPC 1.6198 | lr 2.51e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.0h
+   step 10800   loss 1.1120 | BPC 1.6042 | lr 2.49e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.0h
+   step 10850   loss 1.1162 | BPC 1.6103 | lr 2.48e-04 | 21.6k tok/s | peak 6.3 GB | eta 6.0h
+   step 10900   loss 1.1183 | BPC 1.6134 | lr 2.47e-04 | 21.6k tok/s | peak 6.3 GB | eta 5.9h
+   step 10950   loss 1.1123 | BPC 1.6047 | lr 2.46e-04 | 21.6k tok/s | peak 6.3 GB | eta 5.9h
+   step 11000   loss 1.1383 | BPC 1.6422 | lr 2.45e-04 | 21.6k tok/s | peak 6.3 GB | eta 5.9h
+📊 step 11000 | val loss 1.1468 | val BPC 1.6544  ⭐ best
+💾 Saved /workspace/out/results/best_enwik8_model.pth (val BPC 1.6544)
+   step 11050   loss 1.1118 | BPC 1.6039 | lr 2.43e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.9h
+   step 11100   loss 1.1124 | BPC 1.6048 | lr 2.42e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.9h
+   step 11150   loss 1.1203 | BPC 1.6162 | lr 2.41e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.9h
+   step 11200   loss 1.1157 | BPC 1.6095 | lr 2.39e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.8h
+   step 11250   loss 1.1298 | BPC 1.6299 | lr 2.38e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.8h
+   step 11300   loss 1.1239 | BPC 1.6215 | lr 2.37e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.8h
+   step 11350   loss 1.1133 | BPC 1.6062 | lr 2.36e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.8h
+   step 11400   loss 1.1097 | BPC 1.6009 | lr 2.34e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.8h
+   step 11450   loss 1.1406 | BPC 1.6455 | lr 2.33e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.7h
+   step 11500   loss 1.1231 | BPC 1.6203 | lr 2.32e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.7h
+   step 11550   loss 1.1235 | BPC 1.6209 | lr 2.31e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.7h
+   step 11600   loss 1.1007 | BPC 1.5879 | lr 2.29e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.7h
+   step 11650   loss 1.1199 | BPC 1.6157 | lr 2.28e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.6h
+   step 11700   loss 1.1418 | BPC 1.6472 | lr 2.27e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.6h
+   step 11750   loss 1.1170 | BPC 1.6116 | lr 2.26e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.6h
+   step 11800   loss 1.0996 | BPC 1.5864 | lr 2.24e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.6h
+   step 11850   loss 1.1215 | BPC 1.6179 | lr 2.23e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.6h
+   step 11900   loss 1.1069 | BPC 1.5969 | lr 2.22e-04 | 21.6k tok/s | peak 6.3 GB | eta 5.5h
+   step 11950   loss 1.1128 | BPC 1.6054 | lr 2.20e-04 | 21.6k tok/s | peak 6.3 GB | eta 5.5h
+   step 12000   loss 1.1140 | BPC 1.6072 | lr 2.19e-04 | 21.6k tok/s | peak 6.3 GB | eta 5.5h
+📊 step 12000 | val loss 1.1405 | val BPC 1.6454  ⭐ best
+💾 Saved /workspace/out/results/best_enwik8_model.pth (val BPC 1.6454)
+   step 12050   loss 1.1296 | BPC 1.6296 | lr 2.18e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.5h
+   step 12100   loss 1.1103 | BPC 1.6018 | lr 2.17e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.5h
+   step 12150   loss 1.1074 | BPC 1.5976 | lr 2.15e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.4h
+   step 12200   loss 1.1335 | BPC 1.6353 | lr 2.14e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.4h
+   step 12250   loss 1.1272 | BPC 1.6262 | lr 2.13e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.4h
+   step 12300   loss 1.0967 | BPC 1.5822 | lr 2.12e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.4h
+   step 12350   loss 1.1028 | BPC 1.5911 | lr 2.10e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.4h
+   step 12400   loss 1.1359 | BPC 1.6387 | lr 2.09e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.3h
+   step 12450   loss 1.1027 | BPC 1.5908 | lr 2.08e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.3h
+   step 12500   loss 1.1086 | BPC 1.5994 | lr 2.06e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.3h
+   step 12550   loss 1.0940 | BPC 1.5783 | lr 2.05e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.3h
+   step 12600   loss 1.1121 | BPC 1.6044 | lr 2.04e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.2h
+   step 12650   loss 1.1037 | BPC 1.5923 | lr 2.03e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.2h
+   step 12700   loss 1.1038 | BPC 1.5925 | lr 2.01e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.2h
+   step 12750   loss 1.1188 | BPC 1.6141 | lr 2.00e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.2h
+   step 12800   loss 1.0894 | BPC 1.5717 | lr 1.99e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.2h
+   step 12850   loss 1.1045 | BPC 1.5935 | lr 1.97e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.1h
+   step 12900   loss 1.0978 | BPC 1.5838 | lr 1.96e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.1h
+   step 12950   loss 1.1056 | BPC 1.5950 | lr 1.95e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.1h
+   step 13000   loss 1.1021 | BPC 1.5900 | lr 1.94e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.1h
+📊 step 13000 | val loss 1.1341 | val BPC 1.6361  ⭐ best
+💾 Saved /workspace/out/results/best_enwik8_model.pth (val BPC 1.6361)
+   step 13050   loss 1.0908 | BPC 1.5737 | lr 1.92e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.1h
+   step 13100   loss 1.1081 | BPC 1.5987 | lr 1.91e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.0h
+   step 13150   loss 1.0875 | BPC 1.5689 | lr 1.90e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.0h
+   step 13200   loss 1.0979 | BPC 1.5839 | lr 1.88e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.0h
+   step 13250   loss 1.0961 | BPC 1.5813 | lr 1.87e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.0h
+   step 13300   loss 1.1205 | BPC 1.6166 | lr 1.86e-04 | 21.5k tok/s | peak 6.3 GB | eta 5.0h
+   step 13350   loss 1.0849 | BPC 1.5652 | lr 1.85e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.9h
+   step 13400   loss 1.1121 | BPC 1.6044 | lr 1.83e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.9h
+   step 13450   loss 1.0948 | BPC 1.5795 | lr 1.82e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.9h
+   step 13500   loss 1.1129 | BPC 1.6056 | lr 1.81e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.9h
+   step 13550   loss 1.1109 | BPC 1.6027 | lr 1.80e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.8h
+   step 13600   loss 1.0990 | BPC 1.5856 | lr 1.78e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.8h
+   step 13650   loss 1.0840 | BPC 1.5639 | lr 1.77e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.8h
+   step 13700   loss 1.0903 | BPC 1.5729 | lr 1.76e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.8h
+   step 13750   loss 1.1029 | BPC 1.5911 | lr 1.74e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.8h
+   step 13800   loss 1.1026 | BPC 1.5908 | lr 1.73e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.7h
+   step 13850   loss 1.0921 | BPC 1.5756 | lr 1.72e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.7h
+   step 13900   loss 1.1021 | BPC 1.5901 | lr 1.71e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.7h
+   step 13950   loss 1.0964 | BPC 1.5817 | lr 1.69e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.7h
+   step 14000   loss 1.0915 | BPC 1.5747 | lr 1.68e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.7h
+📊 step 14000 | val loss 1.1271 | val BPC 1.6261  ⭐ best
+💾 Saved /workspace/out/results/best_enwik8_model.pth (val BPC 1.6261)
+   step 14050   loss 1.0881 | BPC 1.5698 | lr 1.67e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.6h
+   step 14100   loss 1.0862 | BPC 1.5671 | lr 1.66e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.6h
+   step 14150   loss 1.1052 | BPC 1.5944 | lr 1.64e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.6h
+   step 14200   loss 1.0977 | BPC 1.5837 | lr 1.63e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.6h
+   step 14250   loss 1.0894 | BPC 1.5717 | lr 1.62e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.6h
+   step 14300   loss 1.0768 | BPC 1.5535 | lr 1.61e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.5h
+   step 14350   loss 1.0976 | BPC 1.5834 | lr 1.59e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.5h
+   step 14400   loss 1.0821 | BPC 1.5611 | lr 1.58e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.5h
+   step 14450   loss 1.0795 | BPC 1.5573 | lr 1.57e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.5h
+   step 14500   loss 1.1036 | BPC 1.5921 | lr 1.55e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.4h
+   step 14550   loss 1.0966 | BPC 1.5820 | lr 1.54e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.4h
+   step 14600   loss 1.0884 | BPC 1.5702 | lr 1.53e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.4h
+   step 14650   loss 1.1086 | BPC 1.5994 | lr 1.52e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.4h
+   step 14700   loss 1.0892 | BPC 1.5714 | lr 1.51e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.4h
+   step 14750   loss 1.0875 | BPC 1.5689 | lr 1.49e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.3h
+   step 14800   loss 1.0598 | BPC 1.5290 | lr 1.48e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.3h
+   step 14850   loss 1.0860 | BPC 1.5667 | lr 1.47e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.3h
+   step 14900   loss 1.1081 | BPC 1.5986 | lr 1.46e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.3h
+   step 14950   loss 1.0825 | BPC 1.5617 | lr 1.44e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.3h
+   step 15000   loss 1.0988 | BPC 1.5853 | lr 1.43e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.2h
+📊 step 15000 | val loss 1.1252 | val BPC 1.6233  ⭐ best
+💾 Saved /workspace/out/results/best_enwik8_model.pth (val BPC 1.6233)
+   step 15050   loss 1.0859 | BPC 1.5666 | lr 1.42e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.2h
+   step 15100   loss 1.1022 | BPC 1.5901 | lr 1.41e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.2h
+   step 15150   loss 1.1097 | BPC 1.6009 | lr 1.39e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.2h
+   step 15200   loss 1.0858 | BPC 1.5664 | lr 1.38e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.2h
+   step 15250   loss 1.0902 | BPC 1.5729 | lr 1.37e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.1h
+   step 15300   loss 1.0827 | BPC 1.5619 | lr 1.36e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.1h
+   step 15350   loss 1.0876 | BPC 1.5690 | lr 1.35e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.1h
+   step 15400   loss 1.0834 | BPC 1.5630 | lr 1.33e-04 | 21.5k tok/s | peak 6.3 GB | eta 4.1h
+💾 final state at step 15429 -> /workspace/out/results/train_state.pth
+
+🏁 Stopped: time budget (3.6h) reached
+   8429 steps in 3.57h (276.2M tokens, 21.5k tok/s, 4 GPUs)
+   best val BPC 1.6233 -> /workspace/out/results/best_enwik8_model.pth
+   resume with:  torchrun --nproc_per_node=4 train_enwiki.py --resume /workspace/out/results/train_state.pth
