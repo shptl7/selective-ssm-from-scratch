@@ -1,5 +1,11 @@
 __pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Checkpoints, data, and what the scripts write to the repo root
 *.pth
 data/
 /benchmark_results.*
 /interpretability_plot.png
+/enwik8_eval.json
