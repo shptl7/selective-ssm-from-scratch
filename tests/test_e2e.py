@@ -7,10 +7,8 @@ each piece is individually correct but the whole does not work - a gradient that
 flows but points the wrong way, an init that makes the task unlearnable, or a
 target/logit misalignment that unit tests happily agree on.
 
-Slower than the unit suites (a few minutes on CPU, much less on GPU).
-
-Run:  python test_e2e.py
-      QUICK=1 python test_e2e.py     # skip the two convergence tests
+Slower than the unit suites (a few minutes on CPU, much less on GPU). The three
+convergence tests are marked slow; `pytest -m "not slow"` skips them.
 """
 
 import math
@@ -20,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 
+import pytest
 import torch
 import torch.nn as nn
 
@@ -27,8 +26,12 @@ from models.checkpoint import infer_config, load_ssmnet
 from models.network import SSMNet
 from tasks.haystack import NeedleHaystackDataset
 
-REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
-QUICK = os.environ.get("QUICK") == "1"
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+# Pipes otherwise use the locale codepage (cp1252 on Windows), which cannot encode
+# every character the sampler prints, so the child crashes or its output is lost.
+UTF8_ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
 
 def _seed(n=0):
@@ -43,6 +46,7 @@ def _haystack_batch(dataset, batch_size):
 
 # --- Convergence -------------------------------------------------------------
 
+@pytest.mark.slow
 def test_e2e_overfit_single_haystack_batch():
     """The model must be able to drive a fixed batch to ~zero loss.
 
@@ -50,9 +54,6 @@ def test_e2e_overfit_single_haystack_batch():
     sequences requires only that gradients point downhill. If the custom scan
     backward had a sign or index error, this would plateau instead of converge.
     """
-    if QUICK:
-        print("  skipped (QUICK=1)")
-        return
     _seed(0)
     V, L, B, STEPS = 32, 64, 4, 400
 
@@ -82,15 +83,13 @@ def test_e2e_overfit_single_haystack_batch():
     assert correct == B, f"only retrieved {correct}/{B} needles"
 
 
+@pytest.mark.slow
 def test_e2e_generalizes_on_haystack():
     """Held-out retrieval well above chance - the actual capability claim.
 
     Every batch is freshly generated, so the eval sequences were never trained
     on. Chance is 1/(vocab-5) ~= 3.7%.
     """
-    if QUICK:
-        print("  skipped (QUICK=1)")
-        return
     _seed(0)
     V, L, B, STEPS = 32, 32, 32, 500
 
@@ -160,6 +159,7 @@ def test_e2e_language_modeling_learns():
         f"LM loss {loss.item():.3f} not meaningfully below uniform {uniform:.3f}"
 
 
+@pytest.mark.slow
 def test_e2e_delta_holds_memory_on_filler():
     """The selection mechanism must do what a fixed Delta can't - a tested mechanistic claim.
 
@@ -177,9 +177,6 @@ def test_e2e_delta_holds_memory_on_filler():
     0.3x-170x across those seeds, and averaged over channels it is ~1x in most
     trained models, so it is not a reliable signature.
     """
-    if QUICK:
-        print("  skipped (QUICK=1)")
-        return
     _seed(0)
     V, L, B = 32, 32, 32
 
@@ -315,7 +312,7 @@ def test_e2e_generate_cli():
             proc = subprocess.run(
                 [sys.executable, "generate.py", "--checkpoint", path,
                  "--tokens", "10", "--mode", mode, "--seed", "0"],
-                cwd=REPO_ROOT, capture_output=True, text=True, timeout=300,
+                cwd=REPO_ROOT, capture_output=True, timeout=300, encoding="utf-8", env=UTF8_ENV,
             )
             assert proc.returncode == 0, \
                 f"generate.py --mode {mode} exited {proc.returncode}:\n{proc.stderr}"
@@ -327,7 +324,7 @@ def test_e2e_missing_checkpoint_fails_loudly():
     """A missing checkpoint must be a non-zero exit, not gibberish output."""
     proc = subprocess.run(
         [sys.executable, "generate.py", "--checkpoint", "does_not_exist.pth"],
-        cwd=REPO_ROOT, capture_output=True, text=True, timeout=300,
+        cwd=REPO_ROOT, capture_output=True, timeout=300, encoding="utf-8", env=UTF8_ENV,
     )
     assert proc.returncode != 0, "generate.py succeeded with no checkpoint"
     print(f"  exit {proc.returncode} on missing checkpoint (correct)")
@@ -359,21 +356,3 @@ def test_e2e_training_memory_is_linear():
     assert len(set(counts.values())) == 1, \
         f"saved-tensor count grows with L: {counts} (scan is not O(L) memory)"
 
-
-if __name__ == "__main__":
-    tests = [(n, f) for n, f in sorted(globals().items())
-             if n.startswith("test_") and callable(f)]
-    failures = []
-    for name, fn in tests:
-        print(f"🔬 {name}")
-        try:
-            fn()
-            print("  ✅ passed")
-        except Exception as e:
-            print(f"  ❌ {type(e).__name__}: {e}")
-            failures.append(name)
-
-    print(f"\n{len(tests) - len(failures)}/{len(tests)} passed")
-    if failures:
-        print("failed: " + ", ".join(failures))
-        raise SystemExit(1)

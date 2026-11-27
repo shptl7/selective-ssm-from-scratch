@@ -1,7 +1,5 @@
 """
 Regression tests. Each one fails on the pre-fix code and passes after.
-
-Run:  python test_regressions.py     (or: pytest test_regressions.py)
 """
 
 import math
@@ -240,19 +238,3 @@ def test_ssmnet_forward_backward():
     missing = [n for n, p in model.named_parameters() if p.grad is None]
     assert not missing, f"no gradient reached: {missing}"
 
-
-if __name__ == "__main__":
-    tests = [(n, f) for n, f in sorted(globals().items())
-             if n.startswith("test_") and callable(f)]
-    failures = []
-    for name, fn in tests:
-        try:
-            fn()
-            print(f"  ✅ {name}")
-        except Exception as e:
-            print(f"  ❌ {name}\n       {type(e).__name__}: {e}")
-            failures.append(name)
-
-    print(f"\n{len(tests) - len(failures)}/{len(tests)} passed")
-    if failures:
-        raise SystemExit(1)

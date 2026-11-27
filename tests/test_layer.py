@@ -39,19 +39,3 @@ def test_layer_handles_length_one():
     layer = SelectiveSSM(d_model=16, d_state=8)
     assert layer(torch.randn(1, 1, 16)).shape == (1, 1, 16)
 
-
-if __name__ == "__main__":
-    tests = [(n, f) for n, f in sorted(globals().items())
-             if n.startswith("test_") and callable(f)]
-    failures = []
-    for name, fn in tests:
-        try:
-            fn()
-            print(f"  ✅ {name}")
-        except Exception as e:
-            print(f"  ❌ {name}\n       {type(e).__name__}: {e}")
-            failures.append(name)
-
-    print(f"\n{len(tests) - len(failures)}/{len(tests)} passed")
-    if failures:
-        raise SystemExit(1)

@@ -6,8 +6,6 @@ position at a time with an explicit recurrence. They share the projections but
 NOT the temporal machinery, so agreement is independent evidence that the
 discretization (bar_A, bar_B), the causal conv indexing, and the scan are all
 mutually consistent. test_engine.py only compares the scan to another scan.
-
-Run:  python test_step.py     (or: pytest test_step.py)
 """
 
 import torch
@@ -143,20 +141,3 @@ def test_conv_state_warmup_matches_left_padding():
             diff = _max_diff(parallel[:, t], out)
             assert diff < 1e-9, f"position {t} (inside the padded region): {diff:.3e}"
 
-
-if __name__ == "__main__":
-    tests = [(n, f) for n, f in sorted(globals().items())
-             if n.startswith("test_") and callable(f)]
-    failures = []
-    for name, fn in tests:
-        print(f"🔬 {name}")
-        try:
-            fn()
-            print("  ✅ passed")
-        except Exception as e:
-            print(f"  ❌ {type(e).__name__}: {e}")
-            failures.append(name)
-
-    print(f"\n{len(tests) - len(failures)}/{len(tests)} passed")
-    if failures:
-        raise SystemExit(1)
