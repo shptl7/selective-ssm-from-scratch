@@ -11,7 +11,7 @@ Strategy: start from the EXACT e2e config, confirm it reproduces here, then
 change ONE variable at a time. Whichever change drops accuracy to chance is the
 cause. Also re-run the e2e config across seeds to test (C) directly.
 
-    python diagnose_control.py
+    uv run python -m diagnostics.diagnose_control
 """
 
 import random

@@ -17,9 +17,9 @@ Two candidate causes make DIFFERENT predictions, so one sweep separates them:
 
 Both arms get an identical step budget, so the comparison is like-for-like.
 
-    python diagnose_haystack.py                     # default sweep
-    python diagnose_haystack.py --steps 1200        # more budget per point
-    python diagnose_haystack.py --lengths 512 1024  # focus on the failure
+    uv run python -m diagnostics.diagnose_haystack                     # default sweep
+    uv run python -m diagnostics.diagnose_haystack --steps 1200        # more budget per point
+    uv run python -m diagnostics.diagnose_haystack --lengths 512 1024  # focus on the failure
 """
 
 import argparse

@@ -18,8 +18,8 @@ Two readings, distinguished by the LOSS TRAJECTORY rather than the final number:
 Part B tests whether a curriculum reaches the same place for less total compute,
 by warm-starting each length from the previous one.
 
-    python diagnose_budget.py
-    python diagnose_budget.py --lengths 128 256 --max_steps 12000
+    uv run python -m diagnostics.diagnose_budget
+    uv run python -m diagnostics.diagnose_budget --lengths 128 256 --budgets 12000
 """
 
 import argparse
