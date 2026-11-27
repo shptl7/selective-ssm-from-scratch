@@ -20,7 +20,7 @@ import tempfile
 
 import pytest
 import torch
-import torch.nn as nn
+from torch import nn
 
 from models.checkpoint import infer_config, load_ssmnet
 from models.network import SSMNet
@@ -233,7 +233,7 @@ def test_e2e_checkpoint_roundtrip():
     """Train briefly, save, reload via infer_config, expect identical outputs."""
     _seed(0)
     V = 64
-    config = dict(vocab_size=V, d_model=48, n_layers=2, d_state=8, d_conv=4, expand=2)
+    config = {"vocab_size": V, "d_model": 48, "n_layers": 2, "d_state": 8, "d_conv": 4, "expand": 2}
     model = SSMNet(**config)
 
     x = torch.randint(0, V, (2, 24))
@@ -313,6 +313,7 @@ def test_e2e_generate_cli():
                 [sys.executable, "generate.py", "--checkpoint", path,
                  "--tokens", "10", "--mode", mode, "--seed", "0"],
                 cwd=REPO_ROOT, capture_output=True, timeout=300, encoding="utf-8", env=UTF8_ENV,
+                check=False,
             )
             assert proc.returncode == 0, \
                 f"generate.py --mode {mode} exited {proc.returncode}:\n{proc.stderr}"
@@ -325,6 +326,7 @@ def test_e2e_missing_checkpoint_fails_loudly():
     proc = subprocess.run(
         [sys.executable, "generate.py", "--checkpoint", "does_not_exist.pth"],
         cwd=REPO_ROOT, capture_output=True, timeout=300, encoding="utf-8", env=UTF8_ENV,
+        check=False,
     )
     assert proc.returncode != 0, "generate.py succeeded with no checkpoint"
     print(f"  exit {proc.returncode} on missing checkpoint (correct)")
@@ -347,7 +349,7 @@ def test_e2e_training_memory_is_linear():
         saved = []
         x = torch.randint(0, V, (1, L))
         with torch.autograd.graph.saved_tensors_hooks(
-            lambda t: (saved.append(t.numel()), t)[1], lambda t: t
+            lambda t, saved=saved: (saved.append(t.numel()), t)[1], lambda t: t
         ):
             model(x).sum()
         counts[L] = len(saved)

@@ -1,9 +1,9 @@
 import torch
-import torch.nn.functional as F
-import torch.nn as nn
+from torch import nn
 from torch.utils.checkpoint import checkpoint
 
 from models.selective_ssm import SelectiveSSM
+
 
 class RMSNorm(nn.Module):
     

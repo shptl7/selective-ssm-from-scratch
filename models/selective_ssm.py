@@ -1,9 +1,11 @@
 import math
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
+
 from models.ssm_scan import parallel_scan
+
 
 class SelectiveSSM(nn.Module):
     def __init__(self, d_model, d_state = 16, d_conv = 4, expand = 2,
@@ -98,7 +100,7 @@ class SelectiveSSM(nn.Module):
         Args:
             u: (Batch, Length, D_model)
         """
-        B, L, D = u.shape
+        B, L, _ = u.shape
 
         #Expand input
         xz = self.in_proj(u)

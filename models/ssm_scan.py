@@ -28,7 +28,6 @@ _hillis_steele stays as the differentiable reference (recompute=False).
 """
 
 import torch
-import torch.nn.functional as F
 from torch.autograd.function import once_differentiable
 
 

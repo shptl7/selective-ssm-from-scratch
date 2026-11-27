@@ -18,7 +18,7 @@ import random
 import time
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from models.network import SSMNet
 from tasks.haystack import NeedleHaystackDataset
@@ -26,8 +26,8 @@ from tasks.haystack import NeedleHaystackDataset
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # Exactly test_e2e.test_e2e_generalizes_on_haystack.
-BASE = dict(vocab_size=32, seq_len=32, batch_size=32, steps=500, lr=3e-3,
-            d_model=64, n_layers=2, d_state=16)
+BASE = {"vocab_size": 32, "seq_len": 32, "batch_size": 32, "steps": 500, "lr": 3e-3,
+        "d_model": 64, "n_layers": 2, "d_state": 16}
 
 
 def run(seed=0, **cfg):
@@ -100,10 +100,10 @@ print()
 # --- Step 3: change exactly one variable at a time ---------------------------
 print("STEP 3 - one variable at a time from BASE")
 ablations = [
-    ("vocab_size: 32 -> 64", dict(vocab_size=64)),
-    ("batch_size: 32 -> 16", dict(batch_size=16)),
-    ("seq_len:    32 -> 64", dict(seq_len=64)),
-    ("seq_len:    32 -> 128", dict(seq_len=128)),
+    ("vocab_size: 32 -> 64", {"vocab_size": 64}),
+    ("batch_size: 32 -> 16", {"batch_size": 16}),
+    ("seq_len:    32 -> 64", {"seq_len": 64}),
+    ("seq_len:    32 -> 128", {"seq_len": 128}),
 ]
 for label, cfg in ablations:
     t = time.time()

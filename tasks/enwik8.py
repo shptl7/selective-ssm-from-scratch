@@ -1,9 +1,11 @@
-import torch
-import zipfile
-import urllib.request
 import os
+import urllib.request
+import zipfile
+
 import numpy as np
-from torch.utils.data import Dataset, DataLoader
+import torch
+from torch.utils.data import Dataset
+
 
 class Enwik8Dataset(Dataset):
     def __init__(self, split='train', seq_len=1024, data_dir=None, verbose=True):

@@ -114,7 +114,7 @@ def benchmark_model(model_name, seq_len):
     finally:
         # Drop references before the next measurement. Without this the dead
         # model's activations stay reachable and inflate the next peak reading.
-        del model, x
+        model = x = None
         reset_memory()
 
 

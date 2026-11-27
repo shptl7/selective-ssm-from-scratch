@@ -112,7 +112,7 @@ if indicator_pos is not None:
     plt.annotate("gate opens here", xy=(key_pos, delta_avg[key_pos]),
                  xytext=(key_pos + len(delta_avg) * 0.06, delta_avg[key_pos] * 0.9),
                  color="green", fontweight="bold",
-                 arrowprops=dict(arrowstyle="->", color="green"))
+                 arrowprops={"arrowstyle": "->", "color": "green"})
 
 plt.legend(loc="upper left")
 plt.grid(True, alpha=0.3)

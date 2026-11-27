@@ -30,8 +30,7 @@ import time
 
 import torch
 import torch.distributed as dist
-import torch.nn as nn
-import torch.optim as optim
+from torch import nn, optim
 from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader
 from torch.utils.data.distributed import DistributedSampler
@@ -318,7 +317,7 @@ log(f"   {step - start_step} steps in {elapsed/3600:.2f}h "
     + (f", {WORLD} GPUs)" if IS_DDP else ")"))
 if best_val_loss < float('inf'):
     log(f"   best val BPC {best_val_loss/math.log(2):.4f} -> {args.checkpoint}")
-log(f"   resume with:  {'torchrun --nproc_per_node=%d ' % WORLD if IS_DDP else 'python '}"
+log(f"   resume with:  {f'torchrun --nproc_per_node={WORLD} ' if IS_DDP else 'python '}"
     f"train_enwiki.py --resume {args.state}")
 
 if IS_DDP:

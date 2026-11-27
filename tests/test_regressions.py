@@ -13,7 +13,6 @@ from models.selective_ssm import SelectiveSSM
 from models.transformer_baseline import PositionalEncoding, TransformerBaseline
 from tasks.haystack import NeedleHaystackDataset
 
-
 # --- Bug 1: positional encoding broadcast ------------------------------------
 
 def test_positional_encoding_preserves_shape():
@@ -131,14 +130,14 @@ def test_dt_init_spans_timescales():
 
 def test_infer_config_roundtrip():
     """generate.py hard-coded d_model=256 against a d_model=128 checkpoint."""
-    config = dict(vocab_size=256, d_model=128, n_layers=4, d_state=32, d_conv=4, expand=2)
+    config = {"vocab_size": 256, "d_model": 128, "n_layers": 4, "d_state": 32, "d_conv": 4, "expand": 2}
     model = SSMNet(**config)
     recovered = infer_config(model.state_dict())
     assert recovered == config, f"{recovered} != {config}"
 
 
 def test_infer_config_roundtrip_nondefault():
-    config = dict(vocab_size=64, d_model=48, n_layers=2, d_state=8, d_conv=3, expand=3)
+    config = {"vocab_size": 64, "d_model": 48, "n_layers": 2, "d_state": 8, "d_conv": 3, "expand": 3}
     model = SSMNet(**config)
     assert infer_config(model.state_dict()) == config
 
