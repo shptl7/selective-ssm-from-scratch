@@ -8,6 +8,7 @@ sanity-check the plumbing, never to make a claim about learned behaviour.
 """
 
 import argparse
+import random
 import sys
 
 import matplotlib.pyplot as plt
@@ -24,6 +25,7 @@ parser.add_argument("--checkpoint", default="best_haystack_model.pth")
 parser.add_argument("--seq_len", type=int, default=128)
 parser.add_argument("--layer", type=int, default=0)
 parser.add_argument("--out", default="interpretability_plot.png")
+parser.add_argument("--seed", type=int, default=0, help="Picks the haystack sequence, so a plot can be redrawn.")
 parser.add_argument(
     "--allow-untrained",
     action="store_true",
@@ -54,6 +56,8 @@ else:
     title_suffix = ""
 
 # Sample from the same task the model was trained on.
+torch.manual_seed(args.seed)
+random.seed(args.seed)
 dataset = NeedleHaystackDataset(num_samples=1, seq_len=args.seq_len, vocab_size=vocab_size)
 x, y = dataset[0]
 x = x.unsqueeze(0).to(device)
@@ -87,9 +91,9 @@ if key_pos is not None and key_pos < len(delta_avg):
     baseline = float(np.median(delta_avg))
     peak = float(delta_avg[key_pos])
     selectivity = peak / baseline if baseline > 0 else float("inf")
-    print(f"Gate selectivity: Δ={peak:.4f} at the key (position {key_pos}) "
-          f"vs median Δ={baseline:.4f} -> {selectivity:.1f}x")
-    print(f"   Δ at the indicator (position {indicator_pos}): {delta_avg[indicator_pos]:.4f}")
+    print(f"Gate selectivity: Delta={peak:.4f} at the key (position {key_pos}) "
+          f"vs median Delta={baseline:.4f} -> {selectivity:.1f}x")
+    print(f"   Delta at the indicator (position {indicator_pos}): {delta_avg[indicator_pos]:.4f}")
 
 plt.figure(figsize=(15, 6))
 
