@@ -1,11 +1,10 @@
 """
-In Core concept of SSM uses RNN, RNN are not parallelizabe due to their seuqntil nature.
-In SSM the operations are linear, we can use associative property, forming a tree structure,
-reducing the steps from L to log(L).
+Parallel scan for the SSM recurrence h_t = a_t * h_{t-1} + x_t.
 
-====
-This is implementaion of Parallel Scan Via Doubling (Hillis-Steele).
-===
+An RNN cannot be parallelized over time because its update is nonlinear. This update
+is linear, so combining two steps is associative and the steps can be combined as a
+tree, cutting the sequential depth from L to log2(L). The tree here is the doubling
+(Hillis-Steele) scan.
 
 Memory note. The doubling loop produces ~2*log2(L) intermediate tensors of shape
 (B, L, D). Letting autograd differentiate through it therefore costs O(L log L)
@@ -160,12 +159,11 @@ class _SelectiveScan(torch.autograd.Function):
 
 def parallel_scan(a, x, recompute=True):
     """
-    Simulates a parallel scan operation for recurrence:
-    h_t = a_t * h_(t-1) + X_T
+    Parallel scan for the recurrence h_t = a_t * h_{t-1} + x_t, with h_{-1} = 0.
 
     Args:
-        a: Tensor of shape (Batch, length, dim), The decay or transition term.
-        x: Tensor of shape (Batch, lenght, dim), Input
+        a: Tensor of shape (Batch, Length, Dim), the decay or transition term.
+        x: Tensor of shape (Batch, Length, Dim), the input.
         recompute: If True (default), use the O(L)-memory custom autograd path
             that reconstructs gradients in backward. If False, let autograd
             differentiate through the doubling loop directly, which costs
@@ -173,7 +171,7 @@ def parallel_scan(a, x, recompute=True):
             asserts that, so keep False available as the reference.
 
     Returns:
-        h: Tensor fo shape (Batch, length, dim), The hidden states
+        h: Tensor of shape (Batch, Length, Dim), the hidden states.
     """
     if recompute:
         return _SelectiveScan.apply(a, x)
@@ -181,9 +179,7 @@ def parallel_scan(a, x, recompute=True):
 
 
 def sequential_scan(a, x):
-    """
-    Just for testing purposes, a sequential scan implementation
-    """
+    """Reference loop over the sequence, one step at a time. Used by the tests."""
     B, L, D = x.size()
     h = torch.zeros(B, D, device = x.device, dtype = x.dtype)
     h_all = []

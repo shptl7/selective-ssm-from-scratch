@@ -11,7 +11,7 @@ Byte-level language modelling on enwik8. Single-GPU or multi-GPU (DDP).
     torchrun --nproc_per_node=2 train_enwiki.py --resume train_state.pth
 
 Step-based, not epoch-based. enwik8 is 90M tokens; at ~4.5 s/step with batch 8 x
-1024 one epoch is ~31 hours, so "save at the end of the epoch" means a time-limited
+1024 one epoch is ~14 hours, so "save at the end of the epoch" means a time-limited
 session saves nothing. This checkpoints on a step interval, resumes, and stops
 cleanly before a wall-clock budget.
 

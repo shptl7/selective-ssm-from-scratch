@@ -158,7 +158,7 @@ if best_direct and best_direct[2] > 0.5:
     print("  The architecture is fine; the budget must grow with sequence length")
     print("  because each sequence supplies exactly one supervised token.")
 elif any(r[4] for r in results_a):
-    print("  Loss is descending but has not converged. Increase --max budgets;")
+    print("  Loss is descending but has not converged. Increase --budgets;")
     print("  this looks like budget, not capability.")
 else:
     print("  Loss is FLAT at the uniform value across every budget tried.")

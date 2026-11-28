@@ -34,10 +34,10 @@ class SelectiveSSM(nn.Module):
         # difference - see experiments/benchmark.py --naive-scan.
         self.scan_recompute = True
 
-        # Input pojection
+        # Input projection
         self.in_proj = nn.Linear(d_model, self.d_inner * 2)
 
-        #Convolution for local context
+        # Convolution for local context
         self.conv1d = nn.Conv1d(
             in_channels=self.d_inner,
             out_channels=self.d_inner,
@@ -92,7 +92,7 @@ class SelectiveSSM(nn.Module):
         # Guard against a generic re-init pass clobbering the above.
         self.dt_proj.bias._no_reinit = True
 
-        #Output Projection
+        # Output projection
         self.out_proj = nn.Linear(self.d_inner, d_model)
 
     def forward(self, u, return_internals = False):
@@ -113,7 +113,7 @@ class SelectiveSSM(nn.Module):
         x = x.transpose(1,2)
         x = self.activation(x)
 
-        # Selction Mechanism
+        # Selection mechanism
         x_dbl = self.x_proj(x)
 
         # Split into delta and SSM parts
@@ -143,13 +143,10 @@ class SelectiveSSM(nn.Module):
 
         scan_x = (dt_bs * B_ssm_bs) * x_bs #(B, L, d_inner, d_state)
 
-        # perform parallel scan
-
         # Reshape to (Batch, Length, d_inner * d_state)
         bar_A_flat = bar_A.view(B, L, -1)
         scan_x_flat = scan_x.view(B, L, -1)
         
-        # RUN THE ENGINE
         h_flat = parallel_scan(bar_A_flat, scan_x_flat, recompute=self.scan_recompute)
         
         # Reshape back to (B, L, d_inner, d_state)
@@ -165,11 +162,8 @@ class SelectiveSSM(nn.Module):
         # Add skip connection D * u
         y = y + x * self.D
         
-        # Gating (Mamba style) and Output Projection
-        # Multiply by the "z" branch (gating mechanism)
-        # y = y * self.activation(z)
-
-        y = y * F.silu(z) # Explicit SiLU is often more stable than generic activation
+        # Gating (Mamba style): multiply by SiLU of the "z" branch
+        y = y * F.silu(z)
         
         # Output projection
         out = self.out_proj(y)
