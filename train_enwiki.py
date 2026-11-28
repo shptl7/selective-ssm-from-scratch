@@ -107,7 +107,7 @@ chan = d_inner * args.d_state
 per_tensor_gb = args.batch_size * args.seq_len * chan * 4 / 1024 ** 3
 lr = args.lr * (WORLD if args.scale_lr else 1)
 
-log(f"🚀 {'DDP on ' + str(WORLD) + ' GPUs' if IS_DDP else 'Single device'}: {device}")
+log(f"{'DDP on ' + str(WORLD) + ' GPUs' if IS_DDP else 'Single device'}: {device}")
 if IS_DDP and MAIN:
     for i in range(torch.cuda.device_count()):
         print(f"   cuda:{i} = {torch.cuda.get_device_name(i)}")
@@ -152,7 +152,7 @@ else:
         d_state=args.d_state, d_conv=4, expand=args.expand,
         grad_checkpoint=args.grad_checkpoint,
     ).to(device)
-log(f"🧠 Model Parameters: {sum(p.numel() for p in model.parameters()):,}")
+log(f"Model Parameters: {sum(p.numel() for p in model.parameters()):,}")
 
 if args.compile:
     model = torch.compile(model)
@@ -168,7 +168,7 @@ if IS_DDP:
 decay, no_decay = [], []
 for p in raw_model.parameters():
     (no_decay if getattr(p, "_no_weight_decay", False) else decay).append(p)
-log(f"⚙️  Weight decay on {len(decay)} tensors, excluded from {len(no_decay)}")
+log(f"Weight decay on {len(decay)} tensors, excluded from {len(no_decay)}")
 
 optimizer = optim.AdamW(
     [{"params": decay, "weight_decay": args.weight_decay},
@@ -195,7 +195,7 @@ if args.resume:
     optimizer.load_state_dict(ckpt["optimizer"])
     start_step = ckpt["step"]
     best_val_loss = ckpt.get("best_val_loss", float('inf'))
-    log(f"♻️  Resumed from {args.resume} at step {start_step} "
+    log(f"Resumed from {args.resume} at step {start_step} "
         f"(best val loss {best_val_loss:.4f})")
 
 
@@ -221,7 +221,7 @@ def save_state(step, tag=""):
                 "step": step, "best_val_loss": best_val_loss,
                 "world_size": WORLD, "args": vars(args)}, args.state)
     if tag:
-        print(f"💾 {tag}")
+        print(tag)
 
 
 def should_stop(elapsed):
@@ -233,7 +233,7 @@ def should_stop(elapsed):
     return bool(flag.item())
 
 
-log("\n🔥 Training...\n")
+log("\nTraining...\n")
 model.train()
 t_start = time.time()
 step = start_step
@@ -262,7 +262,7 @@ while step < args.max_steps:
             loss.backward()
         except torch.cuda.OutOfMemoryError:
             raise SystemExit(
-                f"\n❌ CUDA OOM at step {step} (rank {RANK}). One scan intermediate "
+                f"\nCUDA OOM at step {step} (rank {RANK}). One scan intermediate "
                 f"is {per_tensor_gb*1024:.0f} MB ({chan:,} channels).\n"
                 f"   Try: --batch_size {max(1, args.batch_size//2)} | "
                 f"--d_state {max(8, args.d_state//2)} | --seq_len {args.seq_len//2}"
@@ -293,13 +293,13 @@ while step < args.max_steps:
         if step % args.eval_every == 0:
             if MAIN:
                 val = evaluate()
-                print(f"📊 step {step} | val loss {val:.4f} | "
+                print(f"step {step} | val loss {val:.4f} | "
                       f"val BPC {val/math.log(2):.4f}"
-                      + ("  ⭐ best" if val < best_val_loss else ""))
+                      + ("  (best)" if val < best_val_loss else ""))
                 if val < best_val_loss:
                     best_val_loss = val
                     torch.save(raw_model.state_dict(), args.checkpoint)
-                    print(f"💾 Saved {args.checkpoint} (val BPC {val/math.log(2):.4f})")
+                    print(f"Saved {args.checkpoint} (val BPC {val/math.log(2):.4f})")
                 save_state(step)
             # Other ranks idle here; regroup before resuming.
             if IS_DDP:
@@ -311,7 +311,7 @@ while step < args.max_steps:
 
 save_state(step, tag=f"final state at step {step} -> {args.state}")
 elapsed = time.time() - t_start
-log(f"\n🏁 Stopped: {stop_reason}")
+log(f"\nStopped: {stop_reason}")
 log(f"   {step - start_step} steps in {elapsed/3600:.2f}h "
     f"({tokens/1e6:.1f}M tokens, {tokens/elapsed/1000:.1f}k tok/s"
     + (f", {WORLD} GPUs)" if IS_DDP else ")"))

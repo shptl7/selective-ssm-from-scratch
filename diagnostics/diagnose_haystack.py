@@ -100,7 +100,7 @@ def run(seq_len, dt_min, dt_max, seed=0):
 
 
 chance = 1.0 / (args.vocab_size - 5)
-print(f"🔬 Haystack length sweep on {device}")
+print(f"Haystack length sweep on {device}")
 print(f"   steps={args.steps} batch={args.batch_size} lr={args.lr} "
       f"d_model={args.d_model} n_layers={args.n_layers} d_state={args.d_state}")
 print(f"   chance accuracy = {chance:.1%}, uniform loss = {math.log(args.vocab_size-5):.3f}\n")

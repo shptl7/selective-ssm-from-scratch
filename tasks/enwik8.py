@@ -31,7 +31,7 @@ class Enwik8Dataset(Dataset):
             os.makedirs(self.data_dir, exist_ok=True)
 
             if not os.path.exists(zip_path):
-                self._log("📉 Downloading enwik8 (~36MB zip)...")
+                self._log("Downloading enwik8 (~36MB zip)...")
                 url = "http://mattmahoney.net/dc/enwik8.zip"
                 # Download to a temp name and rename only on success, so an
                 # interrupted download cannot leave a truncated file that the
@@ -50,7 +50,7 @@ class Enwik8Dataset(Dataset):
                         f"MAMBA_DATA_DIR to a directory that has it."
                     ) from e
             else:
-                self._log(f"📦 Extracting existing {zip_path} (no download needed)...")
+                self._log(f"Extracting existing {zip_path} (no download needed)...")
 
             with zipfile.ZipFile(zip_path, 'r') as zip_ref:
                 zip_ref.extractall(self.data_dir)
@@ -76,7 +76,7 @@ class Enwik8Dataset(Dataset):
         # worker, so the 8x matters.
         self.data = torch.from_numpy(chunk.copy())
 
-        self._log(f"📊 Loaded {split} set: {len(self.data)} tokens")
+        self._log(f"Loaded {split} set: {len(self.data)} tokens")
 
     def __len__(self):
         # Each item needs seq_len inputs plus one shifted target, so the last

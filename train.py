@@ -72,7 +72,7 @@ else:
         L *= 2
     stages.append(args.seq_len)
 
-print(f"🚀 Running on {device}")
+print(f"Running on {device}")
 print(f"   target seq_len={args.seq_len} vocab={args.vocab_size} "
       f"d_model={args.d_model} n_layers={args.n_layers} d_state={args.d_state}")
 print(f"   curriculum: {' -> '.join(map(str, stages))}")
@@ -80,7 +80,7 @@ print(f"   uniform loss = {UNIFORM:.3f} (a flat loss here means still on the pla
 
 model = SSMNet(vocab_size=args.vocab_size, d_model=args.d_model,
                n_layers=args.n_layers, d_state=args.d_state).to(device)
-print(f"🧠 {sum(p.numel() for p in model.parameters()):,} parameters")
+print(f"{sum(p.numel() for p in model.parameters()):,} parameters")
 if args.fixed_dt:
     # A frozen param gets no grad, so AdamW skips it and weight decay can't move it off zero.
     for _, layer in model.layers:
@@ -117,7 +117,7 @@ def evaluate(seq_len, batches=8):
     return correct / total
 
 
-print("\n🔥 Starting Training...")
+print("\nStarting Training...")
 model.train()
 total_steps = 0
 t_start = time.time()
@@ -155,26 +155,26 @@ for stage_idx, seq_len in enumerate(stages):
     acc = evaluate(seq_len)
     elapsed = time.time() - stage_start
     status = f"solved at step {solved_at}" if solved_at else "hit step cap"
-    print(f"✅ [L={seq_len}] {status} | held-out recall {acc:.1%} "
+    print(f"[L={seq_len}] {status} | held-out recall {acc:.1%} "
           f"(chance {CHANCE:.1%}) | {elapsed:.0f}s")
 
     torch.save(model.state_dict(), args.checkpoint)
-    print(f"💾 Saved {args.checkpoint}\n")
+    print(f"Saved {args.checkpoint}\n")
 
     if solved_at is None and stage_idx < len(stages) - 1:
-        print(f"⚠️  L={seq_len} did not converge within {args.max_steps_per_stage} "
+        print(f"WARNING: L={seq_len} did not converge within {args.max_steps_per_stage} "
               f"steps; later stages start from an unsolved model.")
 
 print("=" * 62)
 final_acc = evaluate(args.seq_len, batches=16)
-print(f"🔎 Final held-out recall at seq_len={args.seq_len}: {final_acc:.1%} "
+print(f"Final held-out recall at seq_len={args.seq_len}: {final_acc:.1%} "
       f"(chance {CHANCE:.1%})")
 print(f"   {total_steps} total steps in {(time.time()-t_start)/60:.1f} min")
 
 if final_acc > 0.9:
-    print("🎉 SUCCESS: Needle retrieval solved at the target length.")
+    print("SUCCESS: Needle retrieval solved at the target length.")
 elif final_acc > 3 * CHANCE:
-    print("⚠️  PARTIAL: above chance but not solved. Raise --max_steps_per_stage.")
+    print("PARTIAL: above chance but not solved. Raise --max_steps_per_stage.")
 else:
-    print("❌ FAILURE: at chance. Check whether the loss was still on the plateau "
+    print("FAILURE: at chance. Check whether the loss was still on the plateau "
           "- if so this is a budget problem, not an architecture one.")

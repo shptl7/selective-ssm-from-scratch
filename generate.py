@@ -32,22 +32,22 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 try:
     model, config = load_ssmnet(args.checkpoint, device)
 except FileNotFoundError:
-    sys.exit(f"❌ No checkpoint at '{args.checkpoint}'. Train one with train_enwiki.py first.")
+    sys.exit(f"No checkpoint at '{args.checkpoint}'. Train one with train_enwiki.py first.")
 except (RuntimeError, ValueError) as e:
-    sys.exit(f"❌ Could not load '{args.checkpoint}':\n{e}")
+    sys.exit(f"Could not load '{args.checkpoint}':\n{e}")
 
-print(f"✅ Loaded {args.checkpoint}")
+print(f"Loaded {args.checkpoint}")
 print(f"   config: {config}")
 model.eval()
 
 # Bytes 0-255, matching the enwik8 tokenization.
 input_ids = list(args.prompt.encode("utf-8"))
 if max(input_ids, default=0) >= config["vocab_size"]:
-    sys.exit(f"❌ Prompt has a byte >= vocab_size ({config['vocab_size']}).")
+    sys.exit(f"Prompt has a byte >= vocab_size ({config['vocab_size']}).")
 input_tensor = torch.tensor(input_ids, device=device).unsqueeze(0)  # (1, L)
 
-print(f"\n📝 Prompt: {args.prompt}")
-print(f"🤖 Generating ({args.mode})...", end=" ", flush=True)
+print(f"\nPrompt: {args.prompt}")
+print(f"Generating ({args.mode})...", end=" ", flush=True)
 
 
 def sample(logits):
@@ -89,5 +89,5 @@ elapsed = time.perf_counter() - start
 
 # Decode bytes back to text, tolerating partial UTF-8 sequences at the edges.
 print(bytes(generated).decode("utf-8", errors="replace"))
-print(f"\n⏱️  {args.tokens} tokens in {elapsed:.2f}s "
+print(f"\n{args.tokens} tokens in {elapsed:.2f}s "
       f"({1000 * elapsed / max(args.tokens, 1):.2f} ms/token, {args.mode})")

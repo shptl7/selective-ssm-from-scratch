@@ -34,7 +34,7 @@ args = parser.parse_args()
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 if args.allow_untrained:
-    print("⚠️  UNTRAINED MODEL - plot shows random init, not learned gating.")
+    print("WARNING: UNTRAINED MODEL - plot shows random init, not learned gating.")
     vocab_size = 64
     model = SSMNet(vocab_size, d_model=64, n_layers=2).to(device)
     title_suffix = " [UNTRAINED - not evidence]"
@@ -43,13 +43,13 @@ else:
         model, config = load_ssmnet(args.checkpoint, device)
     except FileNotFoundError:
         sys.exit(
-            f"❌ No checkpoint at '{args.checkpoint}'.\n"
+            f"No checkpoint at '{args.checkpoint}'.\n"
             f"   Train and save one first, or pass --allow-untrained to test the plumbing\n"
             f"   (the resulting plot proves nothing about what the model learned)."
         )
     except (RuntimeError, ValueError) as e:
-        sys.exit(f"❌ Could not load '{args.checkpoint}':\n{e}")
-    print(f"✅ Loaded {args.checkpoint}\n   config: {config}")
+        sys.exit(f"Could not load '{args.checkpoint}':\n{e}")
+    print(f"Loaded {args.checkpoint}\n   config: {config}")
     vocab_size = config["vocab_size"]
     title_suffix = ""
 
@@ -87,7 +87,7 @@ if key_pos is not None and key_pos < len(delta_avg):
     baseline = float(np.median(delta_avg))
     peak = float(delta_avg[key_pos])
     selectivity = peak / baseline if baseline > 0 else float("inf")
-    print(f"📈 Gate selectivity: Δ={peak:.4f} at the key (position {key_pos}) "
+    print(f"Gate selectivity: Δ={peak:.4f} at the key (position {key_pos}) "
           f"vs median Δ={baseline:.4f} -> {selectivity:.1f}x")
     print(f"   Δ at the indicator (position {indicator_pos}): {delta_avg[indicator_pos]:.4f}")
 
@@ -125,4 +125,4 @@ plt.ylabel("Channel Index")
 
 plt.tight_layout()
 plt.savefig(args.out)
-print(f"✅ Created '{args.out}'")
+print(f"Created '{args.out}'")

@@ -120,9 +120,9 @@ def benchmark_model(model_name, seq_len):
 
 results = []
 
-print(f"🚀 Benchmarking on {device}")
+print(f"Benchmarking on {device}")
 if not CUDA:
-    print("⚠️  No CUDA: memory column unavailable (CPU has no peak-allocated counter).")
+    print("WARNING: no CUDA, so no memory column (CPU has no peak-allocated counter).")
 print(f"   d_model={args.d_model} n_layers={args.n_layers} batch={args.batch_size}")
 print(f"   scan: {'naive graph (O(L log L) memory)' if args.naive_scan else 'recompute (O(L) memory)'}")
 print(f"{'Length':<10} | {'Model':<12} | {'Memory (MB)':<12} | {'Time (s)':<10}")
@@ -143,7 +143,7 @@ for L in args.lengths:
 
 df = pd.DataFrame(results)
 if df.empty:
-    print("\n⚠️  No successful measurements; nothing to plot.")
+    print("\nWARNING: No successful measurements; nothing to plot.")
     raise SystemExit(0)
 
 has_memory = df["Memory"].notna().any()
@@ -178,8 +178,8 @@ ax.grid(True, which="both", alpha=0.3)
 
 plt.tight_layout()
 plt.savefig(args.out)
-print(f"\n✅ Plots saved to '{args.out}'")
+print(f"\nPlots saved to '{args.out}'")
 
 csv_path = args.out.rsplit(".", 1)[0] + ".csv"
 df.to_csv(csv_path, index=False)
-print(f"✅ Raw numbers saved to '{csv_path}'")
+print(f"Raw numbers saved to '{csv_path}'")

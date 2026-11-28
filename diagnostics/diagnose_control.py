@@ -73,7 +73,7 @@ def show(label, acc, loss, vocab, elapsed):
           f"(chance {chance:.1%})  {verdict:<8} {elapsed:>4.0f}s")
 
 
-print(f"🔬 Control + one-variable-at-a-time bisection on {device}")
+print(f"Control + one-variable-at-a-time bisection on {device}")
 print(f"   BASE = test_e2e config: {BASE}\n")
 
 # --- Step 1: does the known-good config reproduce in THIS harness? -----------
@@ -94,7 +94,7 @@ for seed in [0, 1, 2]:
     show(f"BASE, seed={seed}", a, l, BASE["vocab_size"], time.time() - t)
 print(f"    -> mean {sum(accs)/len(accs):.1%}, min {min(accs):.1%}, max {max(accs):.1%}")
 if min(accs) < 0.5:
-    print("    ⚠️  BASE is NOT seed-robust - test_e2e.py is flaky, not a solid result.")
+    print("    WARNING: BASE is NOT seed-robust - test_e2e.py is flaky, not a solid result.")
 print()
 
 # --- Step 3: change exactly one variable at a time ---------------------------

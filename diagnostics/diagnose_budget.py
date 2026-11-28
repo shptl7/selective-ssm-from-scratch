@@ -101,7 +101,7 @@ def fmt_traj(traj):
     return "  ".join(f"{s}:{l:.3f}" for s, l in traj)
 
 
-print(f"🔬 Budget vs capability on {device}")
+print(f"Budget vs capability on {device}")
 print(f"   vocab={args.vocab_size} batch={args.batch_size} lr={args.lr} "
       f"d_model={args.d_model} n_layers={args.n_layers}")
 print(f"   uniform loss = {UNIFORM:.3f} (flat here == learning nothing), "
