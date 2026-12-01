@@ -124,8 +124,11 @@ the first window sees 512 to 1,023 bytes of context:
   byte 640.
 - Sliding windows remove the cold start. At 1.535 the Transformer is 0.05 BPC ahead of the
   SSM's best at any context length.
-- The SSM keeps improving with context it never saw in training. Bytes past position 1,024
-  score 1.584. That and flat-cost decoding (below) are its advantages here, not BPC.
+- The SSM holds up past the length it was trained at but gets nothing measurable from the
+  extra context. Bytes past position 1,024 score 1.584 on test and 1.581 on validation,
+  against 1.581 and 1.583 for bytes 640 to 1,023 of a 1k chunk. Longer chunks score better
+  only because they pay the cold start less often. Holding up past 1k and flat-cost decoding
+  (below) are its advantages here, not BPC.
 - The Transformer's collapse past 1k comes from positions its encoding never saw, not from
   attention.
 - A Transformer trained from scratch at 8k with the same recipe and the same tokens per step
@@ -139,13 +142,13 @@ the first window sees 512 to 1,023 bytes of context:
   the chunked scan under [Honest complexity accounting](#honest-complexity-accounting).
 
 The validation split ranks the isolated-chunk scores the other way: SSM 1.605, Transformer
-1.629. The SSM scores the same on both splits (1.84 on the first 64 bytes, 1.58 past byte
-640). The Transformer's cold start is the same too (1.97), but past byte 640 it gets 1.57 on
-validation against 1.53 on test, which isn't enough to pay for the cold start. With sliding
-windows the Transformer gets 1.577 on validation
-([JSON](results/enwik8_eval_transformer_val_sliding.json), measured on CPU). That's still
-ahead of the SSM, but by ~0.006 rather than 0.05: the SSM scores 1.583 past byte 640, and
-its long-context validation score wasn't measured.
+1.629. The SSM scores about the same on both splits: 1.84 on the first 64 bytes, 1.58 past
+byte 640, and 1.594, 1.589 and 1.587 at 2k, 4k and 8k
+([JSON](results/enwik8_eval_ssm_val_contexts.json), measured on CPU). The Transformer's cold
+start is the same too (1.97), but past byte 640 it gets 1.57 on validation against 1.53 on
+test, which isn't enough to pay for the cold start. With sliding windows the Transformer gets
+1.577 on validation ([JSON](results/enwik8_eval_transformer_val_sliding.json), also on CPU).
+That's still ahead of the SSM's 1.587 at 8k, but by 0.009 rather than the 0.05 on test.
 `train_enwiki.py`'s "best val" exaggerates this further. It scores only the first 400
 validation chunks (410 KB), where the SSM gets 1.5905 and the Transformer 1.668.
 

@@ -1,0 +1,18 @@
+### python -m experiments.eval_enwik8 --checkpoint train_state.pth --split val --positions 1024 --batch_tokens 8192 --out enwik8_eval_ssm_val_contexts.json
+mean Delta by input byte, relative to the layer mean:
+  space     L0  0.94  L1  1.02  L2  0.99  L3  0.95
+  newline   L0  1.30  L1  1.71  L2  1.44  L3  1.45
+  [         L0  1.14  L1  0.96  L2  1.10  L3  0.96
+  ]         L0  0.79  L1  0.79  L2  0.86  L3  0.66
+  |         L0  0.72  L1  0.70  L2  0.82  L3  0.70
+  <>        L0   nan  L1   nan  L2   nan  L3   nan
+  digit     L0  1.02  L1  0.72  L2  0.76  L3  0.85
+  letter    L0  1.02  L1  1.01  L2  1.01  L3  1.03
+  other     L0  0.87  L1  0.92  L2  0.92  L3  0.86
+position   1024  recurrent    1.83 ms/token | refeed    142.91 ms/token
+context  1024  val BPC 1.6048  (1453s)
+context  2048  val BPC 1.5938 | first 1024 1.6107 | after 1.5769  (1756s)
+context  4096  val BPC 1.5887 | first 1024 1.6116 | after 1.5811  (1886s)
+context  8192  val BPC 1.5866 | first 1024 1.6248 | after 1.5812  (1819s)
+wrote enwik8_eval_ssm_val_contexts.json
+### exit 0
