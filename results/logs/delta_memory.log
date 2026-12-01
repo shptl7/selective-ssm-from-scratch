@@ -1,0 +1,17 @@
+### uv run python -m diagnostics.delta_memory --out results/delta_memory.json
+input-dependent seed 0 | solved at 500 | longest filler memory 104,821.0 tokens (layer 1 channel 21) | Delta at the key 4.53x filler | recall at 128: 100.0%
+input-dependent seed 1 | solved at 750 | longest filler memory 323,186.9 tokens (layer 0 channel 97) | Delta at the key 7.19x filler | recall at 128: 100.0%
+input-dependent seed 2 | solved at 1250 | longest filler memory 27,846.1 tokens (layer 1 channel 102) | Delta at the key 6.65x filler | recall at 128: 100.0%
+input-dependent seed 3 | solved at 750 | longest filler memory 14,035.3 tokens (layer 0 channel 1) | Delta at the key 18.43x filler | recall at 128: 100.0%
+input-dependent seed 4 | solved at 750 | longest filler memory 3,612.4 tokens (layer 1 channel 12) | Delta at the key 0.27x filler | recall at 128: 100.0%
+input-dependent seed 5 | solved at 1000 | longest filler memory 2,317.3 tokens (layer 0 channel 100) | Delta at the key 25.30x filler | recall at 128: 100.0%
+fixed           seed 0 | solved at 500 | longest filler memory 15.5 tokens (layer 1 channel 21) | Delta at the key 1.00x filler | recall at 128: 48.4%
+fixed           seed 1 | solved at 1000 | longest filler memory 24.8 tokens (layer 0 channel 22) | Delta at the key 1.00x filler | recall at 128: 68.8%
+fixed           seed 2 | solved at 1000 | longest filler memory 21.8 tokens (layer 0 channel 90) | Delta at the key 1.00x filler | recall at 128: 71.9%
+fixed           seed 3 | solved at 750 | longest filler memory 20.8 tokens (layer 0 channel 53) | Delta at the key 1.00x filler | recall at 128: 57.8%
+fixed           seed 4 | solved at 1000 | longest filler memory 28.6 tokens (layer 0 channel 107) | Delta at the key 1.00x filler | recall at 128: 62.5%
+fixed           seed 5 | solved at 1000 | longest filler memory 18.7 tokens (layer 0 channel 115) | Delta at the key 1.00x filler | recall at 128: 64.1%
+input_dependent: memory 2,317.3 to 323,186.9 tokens | key spike 0.27 to 25.30x | recall at 128 100.0% to 100.0% | unsolved seeds []
+fixed: memory 15.5 to 28.6 tokens | key spike 1.00 to 1.00x | recall at 128 48.4% to 71.9% | unsolved seeds []
+wrote results/delta_memory.json
+### exit 0

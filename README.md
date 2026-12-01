@@ -268,9 +268,12 @@ since `load_state_dict` was commented out.
 This is a **regression-tested property**: `tests/test_e2e.py::test_e2e_delta_holds_memory_on_filler`.
 It starts `Δ` in [0.1, 1], so at first every channel forgets within ~10 tokens of a 32-token
 sequence. It trains until the task is solved, then asserts two things: some channel holds its
-state on filler for over 1,000 tokens, and recall holds at 4× the training length. Fixed `Δ`
-solves the same task by stretching its memory to 14-25 tokens, and fails both checks
-(50-64% recall at 128).
+state on filler for over 1,000 tokens, and recall holds at 4× the training length.
+[`diagnostics/delta_memory.py`](diagnostics/delta_memory.py) runs the same procedure for seeds
+0 to 5 of both variants ([JSON](results/delta_memory.json)). Input-dependent `Δ` reaches 2.3k to
+323k tokens of filler memory and 100% recall at 128 in every seed. Fixed `Δ` solves the same
+task by stretching its memory to 15 to 29 tokens, and fails both checks (48 to 72% recall at
+128).
 
 A first draft of the test asserted that the channel-mean `Δ` at the key exceeds 3× the
 median. That isn't what the model needs, and whether it passed depended on the seed.
@@ -345,6 +348,7 @@ uv run ruff check .
 # 1. Needle in a haystack, with the length curriculum (saves best_haystack_model.pth)
 uv run python train.py
 uv run python train.py --fixed_dt          # Delta frozen to its bias, for the ablation
+uv run python -m diagnostics.delta_memory  # the Delta-memory test over seeds 0 to 5, both variants
 
 # 2. Byte-level LM on enwik8 (saves best_enwik8_model.pth and train_state.pth)
 uv run python train_enwiki.py                                         # 1 GPU
@@ -379,7 +383,7 @@ resuming, and troubleshooting.
 | `train.py`, `train_enwiki.py`, `generate.py` | Training and sampling |
 | `experiments/` | The enwik8 evaluation and the scaling benchmark |
 | `interpretability/` | The `Δ` plot |
-| `diagnostics/` | The scripts behind the retrieval-cliff diagnosis |
+| `diagnostics/` | The retrieval-cliff diagnosis, and the Delta-memory sweep over seeds |
 | `tests/` | Scan, layer, recurrence, regression and end-to-end tests |
 | `results/` | Logs and JSON from the L4 runs |
 | `notebooks/` | The runner for the 4× L4 sessions |
