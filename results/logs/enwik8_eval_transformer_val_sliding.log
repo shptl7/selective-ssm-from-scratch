@@ -1,0 +1,5 @@
+### python -m experiments.eval_enwik8 --checkpoint tf_train_state.pth --split val --contexts 1024 --sliding 1024 --out enwik8_eval_transformer_val_sliding.json
+context  1024  val BPC 1.6288  (1419s)
+sliding  1024  val BPC 1.5773  (2686s)
+wrote enwik8_eval_transformer_val_sliding.json
+### exit 0
