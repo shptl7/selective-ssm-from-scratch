@@ -1,0 +1,6 @@
+### uv run python -m experiments.memory_per_token --out results/memory_per_token.json
+ssm          per token 0.1160 MB = 15,210 floats per layer | per token^2 1.46e-11 bytes | storages the scan's width per token: 6 at L=256, 6 at L=512, 6 at L=1024, 6 at L=2048, 6 at L=4096
+transformer  per token 0.0240 MB = 3,141 floats per layer | per token^2 96 bytes | storages the scan's width per token: 0 at L=256, 0 at L=512, 0 at L=1024, 0 at L=2048, 0 at L=4096
+SSM / Transformer per token: 4.8x | crossover at L = 1,006 tokens (saved tensors only)
+wrote results/memory_per_token.json
+### exit 0

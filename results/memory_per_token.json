@@ -1,0 +1,63 @@
+{
+ "config": {
+  "lengths": [
+   256,
+   512,
+   1024,
+   2048,
+   4096
+  ],
+  "d_model": 128,
+  "n_layers": 2,
+  "vocab_size": 64,
+  "out": "results/memory_per_token.json"
+ },
+ "models": {
+  "ssm": {
+   "saved_bytes": {
+    "256": 32152064,
+    "512": 63303168,
+    "1024": 125605376,
+    "2048": 250209792,
+    "4096": 499418624
+   },
+   "scan_sized_storages": {
+    "256": 6,
+    "512": 6,
+    "1024": 6,
+    "2048": 6,
+    "4096": 6
+   },
+   "fit": {
+    "bytes_constant": 1000960.0000719604,
+    "bytes_per_token": 121683.99999996257,
+    "bytes_per_token_squared": 1.4551915228366852e-11
+   },
+   "floats_per_token_per_layer": 15210.499999995322
+  },
+  "transformer": {
+   "saved_bytes": {
+    "256": 14333952,
+    "512": 39641088,
+    "1024": 128004096,
+    "2048": 455725056,
+    "4096": 1715146752
+   },
+   "scan_sized_storages": {
+    "256": 0,
+    "512": 0,
+    "1024": 0,
+    "2048": 0,
+    "4096": 0
+   },
+   "fit": {
+    "bytes_constant": 1609728.000015086,
+    "bytes_per_token": 25127.999999992397,
+    "bytes_per_token_squared": 96.0
+   },
+   "floats_per_token_per_layer": 3140.9999999990496
+  }
+ },
+ "ratio_per_token": 4.842566061763745,
+ "crossover_tokens": 1005.7916666663559
+}

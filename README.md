@@ -65,8 +65,13 @@ because it is the honest result and it has a clear explanation:
 
 Linearity is not the same as being cheaper. The SSM's constant factor is large because it
 materializes `bar_A`, `scan_x` and `h`, each `d_inner × d_state` = **4,096 floats per token
-per layer**, against roughly 1,280 for the Transformer. It pays ~13× per token to buy
-linear scaling, and that only pays off past ~35k tokens.
+per layer**. Counting what a training step keeps for backward
+([JSON](results/memory_per_token.json), from
+[`experiments/memory_per_token.py`](experiments/memory_per_token.py)), the SSM holds 15,210
+floats per token per layer against 3,141 for the Transformer outside its attention. It pays
+~4.8× per token to buy linear scaling, and on the T4 that only pays off past ~35k tokens.
+How far out depends on the attention kernel: on CPU, where attention keeps its `L × L`
+weights for backward, the Transformer's saved memory passes the SSM's at about 1k tokens.
 
 The fused Mamba kernel avoids exactly this: it keeps the `(L, d_inner, d_state)` state in
 SRAM and writes only `(L, d_inner)`. Folding the discretization into `_SelectiveScan` and
@@ -379,6 +384,7 @@ uv run python -m experiments.eval_enwik8 --checkpoint tf_train_state.pth --slidi
 # 4. Memory and step-time scaling -> benchmark_results.png + .csv
 uv run python -m experiments.benchmark
 uv run python -m experiments.scan_speed    # doubling against chunked scan, at the enwik8 config
+uv run python -m experiments.memory_per_token  # activation bytes per token, no GPU needed
 
 # 5. The Delta plot, and the recall probe behind the ablation (both need trained checkpoints)
 uv run python -m interpretability.visualize --checkpoint best_haystack_model.pth
@@ -400,7 +406,7 @@ resuming, and troubleshooting.
 | `models/` | The scan (`ssm_scan.py`), the S6 layer, the network, the Transformer baseline, checkpoint loading |
 | `tasks/` | The haystack task and enwik8 |
 | `train.py`, `train_enwiki.py`, `generate.py` | Training and sampling |
-| `experiments/` | The enwik8 evaluation, the recall and channel probes, and the scaling and scan-speed benchmarks |
+| `experiments/` | The enwik8 evaluation, the recall and channel probes, and the memory, scaling and scan-speed benchmarks |
 | `interpretability/` | The `Δ` plot |
 | `diagnostics/` | The retrieval-cliff diagnosis, and the Delta-memory sweep over seeds |
 | `tests/` | Scan, layer, recurrence, regression and end-to-end tests |
