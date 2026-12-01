@@ -32,6 +32,20 @@ def _batch(dataset, n):
     return torch.stack(xs), torch.stack(ys)
 
 
+def channel_stats(layer, delta, key_pos):
+    """Per sequence and channel, each (B, C): Delta on filler, the memory horizon it gives, and
+    Delta at the key over filler.
+
+    delta is the layer's (B, L, C) Delta. Its median over positions is Delta on filler, since
+    only the indicator, the key and the query are not filler, and the slowest state of channel
+    c then decays as exp(-Delta * min|A_c|) per token. Callers take the median over sequences.
+    """
+    filler = delta.median(1).values                                  # (B, C)
+    horizon = 1 / (filler * torch.exp(layer.A_log).min(1).values)   # (B, C), in tokens
+    spike = delta[torch.arange(len(delta)), key_pos] / filler        # (B, C)
+    return filler, horizon, spike
+
+
 def run(seed=0, fixed_dt=False):
     """One training run. Returns its results as a dict; solved_at is None if unsolved."""
     torch.manual_seed(seed)
@@ -72,16 +86,10 @@ def run(seed=0, fixed_dt=False):
         h, best = model.embedding(x), (0.0, None, None, None)
         for i, (norm, layer) in enumerate(model.layers):
             out, internals = layer(norm(h), return_internals=True)
-            delta = internals["delta"]                                          # (B, L, C)
-            # Median over positions is Delta on filler (30 of 32 tokens). The slowest state
-            # of channel c then decays as exp(-Delta * min|A_c|) per token.
-            filler = delta.median(1).values                                     # (B, C)
-            per_channel = 1 / (filler * torch.exp(layer.A_log).min(1).values)  # tokens
-            horizons = per_channel.median(0).values                             # (C,)
+            _, horizons, spikes = (s.median(0).values for s in channel_stats(layer, internals["delta"], key_pos))
             c = int(horizons.argmax())
             if horizons[c].item() > best[0]:
-                at_key = delta[torch.arange(len(x)), key_pos, c]
-                best = (horizons[c].item(), i, c, (at_key / filler[:, c]).median().item())
+                best = (horizons[c].item(), i, c, spikes[c].item())
             h = h + out
 
         long = NeedleHaystackDataset(num_samples=64, seq_len=4 * L, vocab_size=V)

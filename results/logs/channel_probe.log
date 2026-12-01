@@ -1,0 +1,19 @@
+### uv run python -m experiments.channel_probe haystack_{selective,fixed_dt}_seed{0..7}.pth --out results/channel_probe.json
+haystack_selective_seed0.pth     input-dependent slowest L0 503,926 L1 765 tokens | 10 memory channels in layer [0], horizon 22,152 to 503,926, key spike 3.01e+03x to 1.3e+06x
+haystack_selective_seed1.pth     input-dependent slowest L0 2,492,043 L1 1,012 tokens | 21 memory channels in layer [0], horizon 19,014 to 2,492,043, key spike 2.47x to 7.56x
+haystack_selective_seed2.pth     input-dependent slowest L0 1,125 L1 298,838,560 tokens | 21 memory channels in layer [1], horizon 29,241 to 298,838,560, key spike 6.77x to 859x
+haystack_selective_seed3.pth     input-dependent slowest L0 948 L1 16,509,860 tokens | 25 memory channels in layer [1], horizon 17,038 to 16,509,860, key spike 13.8x to 506x
+haystack_selective_seed4.pth     input-dependent slowest L0 3,250,978 L1 853 tokens | 18 memory channels in layer [0], horizon 17,495 to 3,250,978, key spike 1.02e+04x to 2.04e+07x
+haystack_selective_seed5.pth     input-dependent slowest L0 33,546 L1 904 tokens | 1 memory channels in layer [0], horizon 33,546 to 33,546, key spike 27.2x to 27.2x
+haystack_selective_seed6.pth     input-dependent slowest L0 834 L1 79,064 tokens | 10 memory channels in layer [1], horizon 18,656 to 79,064, key spike 17.4x to 1.97e+03x
+haystack_selective_seed7.pth     input-dependent slowest L0 1,792,078 L1 1,110 tokens | 16 memory channels in layer [0], horizon 19,385 to 1,792,078, key spike 99.4x to 4.4e+05x
+haystack_fixed_dt_seed0.pth      fixed           slowest L0 1,082 L1 885 tokens | 0 memory channels | at init L0 968 L1 854
+haystack_fixed_dt_seed1.pth      fixed           slowest L0 953 L1 912 tokens | 0 memory channels | at init L0 989 L1 999
+haystack_fixed_dt_seed2.pth      fixed           slowest L0 776 L1 951 tokens | 0 memory channels | at init L0 971 L1 998
+haystack_fixed_dt_seed3.pth      fixed           slowest L0 887 L1 1,229 tokens | 0 memory channels | at init L0 949 L1 982
+haystack_fixed_dt_seed4.pth      fixed           slowest L0 1,016 L1 896 tokens | 0 memory channels | at init L0 970 L1 937
+haystack_fixed_dt_seed5.pth      fixed           slowest L0 1,048 L1 818 tokens | 0 memory channels | at init L0 926 L1 913
+haystack_fixed_dt_seed6.pth      fixed           slowest L0 690 L1 1,013 tokens | 0 memory channels | at init L0 990 L1 967
+haystack_fixed_dt_seed7.pth      fixed           slowest L0 1,178 L1 852 tokens | 0 memory channels | at init L0 916 L1 949
+wrote results/channel_probe.json
+### exit 0

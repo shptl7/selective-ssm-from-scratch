@@ -89,6 +89,7 @@ model on the same needles (CPU is fine: about 2 minutes per model on a laptop):
 
 ```bash
 uv run python -m experiments.haystack_probe haystack_*_seed*.pth --out haystack_probe
+uv run python -m experiments.channel_probe haystack_*_seed*.pth --out channel_probe.json
 ```
 
 ## 6. Evaluation

@@ -248,18 +248,22 @@ are within 2k, against 12.5% for uniform positions.
 
 At the training length the gate is optional. Beyond it, fixed `Δ` has a hard memory horizon.
 On seed 0 at `L=4,096` it finds 101 of 102 needles within 1.5k tokens of the query, 21 of 60
-between 1.5k and 2.5k, and 3 of 94 beyond that. Its slowest channel forgets on a ~1k-token
-timescale in every seed. That is `1/dt_min` from initialization, which training never moved
-because 1k already covered the task. The input-dependent models miss 7 of 2,048 needles at
-4k, all more than 2.7k tokens from the query. At 16k they find 99.7% or more of the needles
+between 1.5k and 2.5k, and 3 of 94 beyond that. Its slowest channel forgets within 690 to
+1,229 tokens in every seed and layer. At initialization the longest horizon is 854 to 999
+tokens, capped by `1/dt_min` = 1,000, and training moves it by only -30% to +29%
+([JSON](results/channel_probe.json)), since 1k already covered the task. The input-dependent
+models miss 7 of 2,048 needles at 4k, all more than 2.7k tokens from the query. At 16k they find 99.7% or more of the needles
 within 4k of it, 89% of those 4k to 8k away and 75% beyond.
 
-**The gate lives in a handful of channels.** In the three input-dependent models probed
-(seeds 0, 2 and 5), a few channels in one layer hold `Δ ≈ 0` on filler tokens. That gives
-them memory horizons of 34k to 290M tokens, so their state is effectively frozen. The same
-channels spike 13× to 10⁶× at the key. That's at most 5 of 128 channels, in layer 0 for
-seeds 0 and 5 and in layer 1 for seed 2. These per-channel numbers come from an analysis
-of the saved checkpoints whose code and output are not in the repo.
+**The gate lives in a handful of channels.** In every input-dependent model, the channels
+whose filler memory outlasts a 16k sequence all sit in one layer: layer 0 for five seeds and
+layer 1 for the other three ([JSON](results/channel_probe.json), from
+[`experiments/channel_probe.py`](experiments/channel_probe.py) at the training length). There
+are 1 to 25 of them out of 128. They hold `Δ` at 4.5e-9 to 1e-4 on filler tokens, far below
+the 1e-3 to 1e-1 it starts in, which gives the longest of them horizons of 34k to 299M
+tokens, so their state is effectively frozen. The same channels spike 2.5× to 2×10⁷× at the
+key (median 128×). The other layer's slowest channel lasts 0.8k to 1.1k tokens, about where
+it started, and no fixed-`Δ` channel lasts past 1,229.
 
 This is the selective-copy mechanism as designed. A large `Δ` shrinks `bar_A = exp(Δ·A)`
 (flushing the state) and grows `bar_B = Δ·B` (writing this input). A near-zero `Δ` makes
@@ -379,6 +383,7 @@ uv run python -m experiments.scan_speed    # doubling against chunked scan, at t
 # 5. The Delta plot, and the recall probe behind the ablation (both need trained checkpoints)
 uv run python -m interpretability.visualize --checkpoint best_haystack_model.pth
 uv run python -m experiments.haystack_probe haystack_*.pth --out haystack_probe
+uv run python -m experiments.channel_probe haystack_*.pth    # which channels hold the memory
 
 # 6. Sample from the enwik8 model (recurrent O(1) decoding by default)
 uv run python generate.py --checkpoint best_enwik8_model.pth
@@ -395,7 +400,7 @@ resuming, and troubleshooting.
 | `models/` | The scan (`ssm_scan.py`), the S6 layer, the network, the Transformer baseline, checkpoint loading |
 | `tasks/` | The haystack task and enwik8 |
 | `train.py`, `train_enwiki.py`, `generate.py` | Training and sampling |
-| `experiments/` | The enwik8 evaluation, the haystack probe, and the scaling and scan-speed benchmarks |
+| `experiments/` | The enwik8 evaluation, the recall and channel probes, and the scaling and scan-speed benchmarks |
 | `interpretability/` | The `Δ` plot |
 | `diagnostics/` | The retrieval-cliff diagnosis, and the Delta-memory sweep over seeds |
 | `tests/` | Scan, layer, recurrence, regression and end-to-end tests |

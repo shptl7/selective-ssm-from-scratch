@@ -1,0 +1,1084 @@
+{
+ "length": 1024,
+ "n": 256,
+ "seed": 0,
+ "horizon_threshold": 16384,
+ "models": [
+  {
+   "checkpoint": "haystack_selective_seed0.pth",
+   "fixed_dt": false,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 125,
+     "slowest_horizon": 503926.34375,
+     "min_filler_delta": 2.0218667486915365e-06,
+     "memory_channels": [
+      {
+       "channel": 14,
+       "horizon": 41677.359375,
+       "filler_delta": 4.7727640776429325e-05,
+       "key_spike": 62189.89453125
+      },
+      {
+       "channel": 18,
+       "horizon": 26575.306640625,
+       "filler_delta": 4.581163375405595e-05,
+       "key_spike": 69286.6171875
+      },
+      {
+       "channel": 21,
+       "horizon": 22151.662109375,
+       "filler_delta": 5.165157199371606e-05,
+       "key_spike": 76450.484375
+      },
+      {
+       "channel": 27,
+       "horizon": 25347.08203125,
+       "filler_delta": 3.585629747249186e-05,
+       "key_spike": 10564.47265625
+      },
+      {
+       "channel": 31,
+       "horizon": 32563.453125,
+       "filler_delta": 3.258090146118775e-05,
+       "key_spike": 3248.475341796875
+      },
+      {
+       "channel": 33,
+       "horizon": 80788.6875,
+       "filler_delta": 2.242813934572041e-05,
+       "key_spike": 202750.21875
+      },
+      {
+       "channel": 36,
+       "horizon": 26572.154296875,
+       "filler_delta": 3.784829095820896e-05,
+       "key_spike": 3010.563232421875
+      },
+      {
+       "channel": 46,
+       "horizon": 27157.017578125,
+       "filler_delta": 6.0680031310766935e-05,
+       "key_spike": 74413.828125
+      },
+      {
+       "channel": 74,
+       "horizon": 79588.71875,
+       "filler_delta": 1.7642323655309156e-05,
+       "key_spike": 234294.875
+      },
+      {
+       "channel": 125,
+       "horizon": 503926.34375,
+       "filler_delta": 2.0218667486915365e-06,
+       "key_spike": 1301342.125
+      }
+     ]
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 126,
+     "slowest_horizon": 765.2305908203125,
+     "min_filler_delta": 0.0013019718462601304,
+     "memory_channels": []
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_selective_seed1.pth",
+   "fixed_dt": false,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 20,
+     "slowest_horizon": 2492043.25,
+     "min_filler_delta": 4.5638020651495026e-07,
+     "memory_channels": [
+      {
+       "channel": 6,
+       "horizon": 1863480.125,
+       "filler_delta": 5.338688993106189e-07,
+       "key_spike": 6.615207672119141
+      },
+      {
+       "channel": 10,
+       "horizon": 459139.46875,
+       "filler_delta": 2.4414146082563093e-06,
+       "key_spike": 5.381073951721191
+      },
+      {
+       "channel": 15,
+       "horizon": 308615.21875,
+       "filler_delta": 3.4994384350284236e-06,
+       "key_spike": 4.30066442489624
+      },
+      {
+       "channel": 18,
+       "horizon": 19014.361328125,
+       "filler_delta": 4.3564905354287475e-05,
+       "key_spike": 2.612041711807251
+      },
+      {
+       "channel": 20,
+       "horizon": 2492043.25,
+       "filler_delta": 4.5638020651495026e-07,
+       "key_spike": 5.972048759460449
+      },
+      {
+       "channel": 22,
+       "horizon": 30361.376953125,
+       "filler_delta": 4.150511813350022e-05,
+       "key_spike": 3.9849674701690674
+      },
+      {
+       "channel": 28,
+       "horizon": 57450.8828125,
+       "filler_delta": 2.0790976122952998e-05,
+       "key_spike": 3.5004734992980957
+      },
+      {
+       "channel": 32,
+       "horizon": 27371.189453125,
+       "filler_delta": 3.4719811083050445e-05,
+       "key_spike": 2.4741835594177246
+      },
+      {
+       "channel": 35,
+       "horizon": 30294.669921875,
+       "filler_delta": 3.7668396544177085e-05,
+       "key_spike": 3.25400972366333
+      },
+      {
+       "channel": 40,
+       "horizon": 423319.40625,
+       "filler_delta": 3.2282462143484736e-06,
+       "key_spike": 6.119799613952637
+      },
+      {
+       "channel": 41,
+       "horizon": 1130990.125,
+       "filler_delta": 1.1560954362721532e-06,
+       "key_spike": 7.477285385131836
+      },
+      {
+       "channel": 43,
+       "horizon": 84818.3046875,
+       "filler_delta": 1.071403494279366e-05,
+       "key_spike": 4.1139445304870605
+      },
+      {
+       "channel": 44,
+       "horizon": 45143.66015625,
+       "filler_delta": 2.5699724574224092e-05,
+       "key_spike": 3.3741064071655273
+      },
+      {
+       "channel": 46,
+       "horizon": 1091343.75,
+       "filler_delta": 1.1041075822504354e-06,
+       "key_spike": 7.559215545654297
+      },
+      {
+       "channel": 47,
+       "horizon": 301839.25,
+       "filler_delta": 3.358964477229165e-06,
+       "key_spike": 4.685763835906982
+      },
+      {
+       "channel": 65,
+       "horizon": 339497.96875,
+       "filler_delta": 3.1669023883296177e-06,
+       "key_spike": 5.251865863800049
+      },
+      {
+       "channel": 85,
+       "horizon": 161992.765625,
+       "filler_delta": 5.967659035377437e-06,
+       "key_spike": 5.810150623321533
+      },
+      {
+       "channel": 92,
+       "horizon": 19316.3515625,
+       "filler_delta": 7.055949390633032e-05,
+       "key_spike": 3.1743886470794678
+      },
+      {
+       "channel": 107,
+       "horizon": 338438.71875,
+       "filler_delta": 3.883259523718152e-06,
+       "key_spike": 5.220828533172607
+      },
+      {
+       "channel": 111,
+       "horizon": 848580.5,
+       "filler_delta": 1.206324782287993e-06,
+       "key_spike": 6.65005350112915
+      },
+      {
+       "channel": 117,
+       "horizon": 123030.953125,
+       "filler_delta": 9.004095772979781e-06,
+       "key_spike": 5.339565277099609
+      }
+     ]
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 8,
+     "slowest_horizon": 1012.4024047851562,
+     "min_filler_delta": 0.000979393138550222,
+     "memory_channels": []
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_selective_seed2.pth",
+   "fixed_dt": false,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 43,
+     "slowest_horizon": 1125.2392578125,
+     "min_filler_delta": 0.0009014656534418464,
+     "memory_channels": []
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 118,
+     "slowest_horizon": 298838560.0,
+     "min_filler_delta": 4.5280579286099965e-09,
+     "memory_channels": [
+      {
+       "channel": 3,
+       "horizon": 4403747.5,
+       "filler_delta": 2.842564015281823e-07,
+       "key_spike": 101.80130004882812
+      },
+      {
+       "channel": 9,
+       "horizon": 155494.171875,
+       "filler_delta": 9.007565495267045e-06,
+       "key_spike": 25.820518493652344
+      },
+      {
+       "channel": 16,
+       "horizon": 210995.109375,
+       "filler_delta": 7.1168442445923574e-06,
+       "key_spike": 58.043609619140625
+      },
+      {
+       "channel": 27,
+       "horizon": 574784.125,
+       "filler_delta": 2.1099529021739727e-06,
+       "key_spike": 27.388301849365234
+      },
+      {
+       "channel": 34,
+       "horizon": 35575.75390625,
+       "filler_delta": 3.054298213100992e-05,
+       "key_spike": 6.769413471221924
+      },
+      {
+       "channel": 41,
+       "horizon": 1056132.5,
+       "filler_delta": 1.0924981097559794e-06,
+       "key_spike": 95.32723999023438
+      },
+      {
+       "channel": 64,
+       "horizon": 28595492.0,
+       "filler_delta": 4.287375787725978e-08,
+       "key_spike": 223.6394805908203
+      },
+      {
+       "channel": 67,
+       "horizon": 8987475.0,
+       "filler_delta": 1.4533537751049153e-07,
+       "key_spike": 71.5273666381836
+      },
+      {
+       "channel": 68,
+       "horizon": 30253.705078125,
+       "filler_delta": 3.641604780568741e-05,
+       "key_spike": 15.012121200561523
+      },
+      {
+       "channel": 73,
+       "horizon": 1787271.25,
+       "filler_delta": 6.227848530215851e-07,
+       "key_spike": 68.76380920410156
+      },
+      {
+       "channel": 75,
+       "horizon": 11668137.0,
+       "filler_delta": 9.216510932219535e-08,
+       "key_spike": 191.31552124023438
+      },
+      {
+       "channel": 76,
+       "horizon": 104269.46875,
+       "filler_delta": 1.3620599929708987e-05,
+       "key_spike": 38.593177795410156
+      },
+      {
+       "channel": 78,
+       "horizon": 29241.375,
+       "filler_delta": 3.503495463519357e-05,
+       "key_spike": 9.451325416564941
+      },
+      {
+       "channel": 80,
+       "horizon": 920445.3125,
+       "filler_delta": 1.09459529085143e-06,
+       "key_spike": 37.10654067993164
+      },
+      {
+       "channel": 91,
+       "horizon": 32177.466796875,
+       "filler_delta": 2.9431517759803683e-05,
+       "key_spike": 13.359599113464355
+      },
+      {
+       "channel": 93,
+       "horizon": 151584.03125,
+       "filler_delta": 6.203335487953154e-06,
+       "key_spike": 23.905057907104492
+      },
+      {
+       "channel": 102,
+       "horizon": 185189.78125,
+       "filler_delta": 5.768238679593196e-06,
+       "key_spike": 35.70003128051758
+      },
+      {
+       "channel": 107,
+       "horizon": 151928.65625,
+       "filler_delta": 8.900383363652509e-06,
+       "key_spike": 51.179386138916016
+      },
+      {
+       "channel": 114,
+       "horizon": 89088.125,
+       "filler_delta": 1.626775338081643e-05,
+       "key_spike": 37.40396499633789
+      },
+      {
+       "channel": 118,
+       "horizon": 298838560.0,
+       "filler_delta": 4.5280579286099965e-09,
+       "key_spike": 858.8598022460938
+      },
+      {
+       "channel": 126,
+       "horizon": 2578563.0,
+       "filler_delta": 5.149904040990805e-07,
+       "key_spike": 126.08918762207031
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_selective_seed3.pth",
+   "fixed_dt": false,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 89,
+     "slowest_horizon": 947.7813110351562,
+     "min_filler_delta": 0.0010525372345000505,
+     "memory_channels": []
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 31,
+     "slowest_horizon": 16509860.0,
+     "min_filler_delta": 5.503860833755425e-08,
+     "memory_channels": [
+      {
+       "channel": 1,
+       "horizon": 19832.70703125,
+       "filler_delta": 6.66464475216344e-05,
+       "key_spike": 42.694847106933594
+      },
+      {
+       "channel": 2,
+       "horizon": 99910.3125,
+       "filler_delta": 1.0419456884847023e-05,
+       "key_spike": 18.468900680541992
+      },
+      {
+       "channel": 6,
+       "horizon": 818777.4375,
+       "filler_delta": 1.2032616041324218e-06,
+       "key_spike": 128.22445678710938
+      },
+      {
+       "channel": 19,
+       "horizon": 17038.27734375,
+       "filler_delta": 5.786107431049459e-05,
+       "key_spike": 13.75316047668457
+      },
+      {
+       "channel": 20,
+       "horizon": 288113.34375,
+       "filler_delta": 3.848581854981603e-06,
+       "key_spike": 71.85824584960938
+      },
+      {
+       "channel": 28,
+       "horizon": 101014.4921875,
+       "filler_delta": 1.0831388863152824e-05,
+       "key_spike": 44.823551177978516
+      },
+      {
+       "channel": 29,
+       "horizon": 18249.064453125,
+       "filler_delta": 6.37541597825475e-05,
+       "key_spike": 70.38201904296875
+      },
+      {
+       "channel": 31,
+       "horizon": 16509860.0,
+       "filler_delta": 5.503860833755425e-08,
+       "key_spike": 505.8826904296875
+      },
+      {
+       "channel": 36,
+       "horizon": 398253.46875,
+       "filler_delta": 2.86272597804782e-06,
+       "key_spike": 115.05967712402344
+      },
+      {
+       "channel": 41,
+       "horizon": 60288.6796875,
+       "filler_delta": 1.679323577263858e-05,
+       "key_spike": 52.49098587036133
+      },
+      {
+       "channel": 45,
+       "horizon": 236276.328125,
+       "filler_delta": 5.294819857226685e-06,
+       "key_spike": 159.74276733398438
+      },
+      {
+       "channel": 56,
+       "horizon": 32603.119140625,
+       "filler_delta": 3.699363151099533e-05,
+       "key_spike": 36.685302734375
+      },
+      {
+       "channel": 57,
+       "horizon": 1627688.375,
+       "filler_delta": 8.007139058463508e-07,
+       "key_spike": 204.35328674316406
+      },
+      {
+       "channel": 58,
+       "horizon": 107396.921875,
+       "filler_delta": 1.1131241080875043e-05,
+       "key_spike": 75.4037094116211
+      },
+      {
+       "channel": 69,
+       "horizon": 779867.0625,
+       "filler_delta": 1.555476615067164e-06,
+       "key_spike": 163.1897735595703
+      },
+      {
+       "channel": 73,
+       "horizon": 39475.5,
+       "filler_delta": 3.537852899171412e-05,
+       "key_spike": 87.18509674072266
+      },
+      {
+       "channel": 74,
+       "horizon": 439278.34375,
+       "filler_delta": 2.6043901470984565e-06,
+       "key_spike": 162.44891357421875
+      },
+      {
+       "channel": 92,
+       "horizon": 405356.375,
+       "filler_delta": 3.186251433362486e-06,
+       "key_spike": 334.2345886230469
+      },
+      {
+       "channel": 94,
+       "horizon": 116198.6640625,
+       "filler_delta": 9.657347618485801e-06,
+       "key_spike": 88.13536071777344
+      },
+      {
+       "channel": 95,
+       "horizon": 20174.03515625,
+       "filler_delta": 5.844576298841275e-05,
+       "key_spike": 38.050941467285156
+      },
+      {
+       "channel": 108,
+       "horizon": 24366.453125,
+       "filler_delta": 4.2172188841504976e-05,
+       "key_spike": 16.624210357666016
+      },
+      {
+       "channel": 115,
+       "horizon": 19689.005859375,
+       "filler_delta": 6.16443867329508e-05,
+       "key_spike": 32.514835357666016
+      },
+      {
+       "channel": 118,
+       "horizon": 377208.3125,
+       "filler_delta": 3.400387413421413e-06,
+       "key_spike": 103.55119323730469
+      },
+      {
+       "channel": 121,
+       "horizon": 564612.4375,
+       "filler_delta": 1.785561153155868e-06,
+       "key_spike": 107.4330062866211
+      },
+      {
+       "channel": 126,
+       "horizon": 164776.640625,
+       "filler_delta": 8.805991456029005e-06,
+       "key_spike": 26.660686492919922
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_selective_seed4.pth",
+   "fixed_dt": false,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 91,
+     "slowest_horizon": 3250978.25,
+     "min_filler_delta": 3.1650606047151086e-07,
+     "memory_channels": [
+      {
+       "channel": 9,
+       "horizon": 35600.3359375,
+       "filler_delta": 3.5243225283920765e-05,
+       "key_spike": 145944.828125
+      },
+      {
+       "channel": 17,
+       "horizon": 74659.0390625,
+       "filler_delta": 1.4799981727264822e-05,
+       "key_spike": 160490.046875
+      },
+      {
+       "channel": 18,
+       "horizon": 97709.7734375,
+       "filler_delta": 1.2049988072249107e-05,
+       "key_spike": 646910.5625
+      },
+      {
+       "channel": 21,
+       "horizon": 49627.51171875,
+       "filler_delta": 2.2561442165169865e-05,
+       "key_spike": 159681.65625
+      },
+      {
+       "channel": 22,
+       "horizon": 32113.517578125,
+       "filler_delta": 3.9699109038338065e-05,
+       "key_spike": 138998.265625
+      },
+      {
+       "channel": 31,
+       "horizon": 84777.671875,
+       "filler_delta": 1.4032926628715359e-05,
+       "key_spike": 497145.0
+      },
+      {
+       "channel": 33,
+       "horizon": 17746.015625,
+       "filler_delta": 5.86414425924886e-05,
+       "key_spike": 10201.9287109375
+      },
+      {
+       "channel": 41,
+       "horizon": 319875.78125,
+       "filler_delta": 3.387188826309284e-06,
+       "key_spike": 1246073.125
+      },
+      {
+       "channel": 53,
+       "horizon": 40301.203125,
+       "filler_delta": 2.8556774850585498e-05,
+       "key_spike": 228073.625
+      },
+      {
+       "channel": 59,
+       "horizon": 72792.0546875,
+       "filler_delta": 1.6601548850303516e-05,
+       "key_spike": 556541.5
+      },
+      {
+       "channel": 61,
+       "horizon": 71098.8984375,
+       "filler_delta": 1.44303103297716e-05,
+       "key_spike": 346539.5
+      },
+      {
+       "channel": 67,
+       "horizon": 242518.078125,
+       "filler_delta": 5.669303845934337e-06,
+       "key_spike": 988735.3125
+      },
+      {
+       "channel": 73,
+       "horizon": 1065450.125,
+       "filler_delta": 9.998877885664115e-07,
+       "key_spike": 4669728.0
+      },
+      {
+       "channel": 80,
+       "horizon": 821578.875,
+       "filler_delta": 1.2878739426014363e-06,
+       "key_spike": 3369091.0
+      },
+      {
+       "channel": 85,
+       "horizon": 22283.3359375,
+       "filler_delta": 4.660010017687455e-05,
+       "key_spike": 103032.234375
+      },
+      {
+       "channel": 91,
+       "horizon": 3250978.25,
+       "filler_delta": 3.1650606047151086e-07,
+       "key_spike": 20373392.0
+      },
+      {
+       "channel": 93,
+       "horizon": 17494.818359375,
+       "filler_delta": 6.639878120040521e-05,
+       "key_spike": 82834.71875
+      },
+      {
+       "channel": 107,
+       "horizon": 416018.9375,
+       "filler_delta": 2.546166570027708e-06,
+       "key_spike": 1093976.375
+      }
+     ]
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 21,
+     "slowest_horizon": 853.4751586914062,
+     "min_filler_delta": 0.0011912359623238444,
+     "memory_channels": []
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_selective_seed5.pth",
+   "fixed_dt": false,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 45,
+     "slowest_horizon": 33546.1640625,
+     "min_filler_delta": 3.200343417120166e-05,
+     "memory_channels": [
+      {
+       "channel": 45,
+       "horizon": 33546.1640625,
+       "filler_delta": 3.200343417120166e-05,
+       "key_spike": 27.204057693481445
+      }
+     ]
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 92,
+     "slowest_horizon": 904.3485107421875,
+     "min_filler_delta": 0.0011009483132511377,
+     "memory_channels": []
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_selective_seed6.pth",
+   "fixed_dt": false,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 121,
+     "slowest_horizon": 834.1593017578125,
+     "min_filler_delta": 0.00106517830863595,
+     "memory_channels": []
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 95,
+     "slowest_horizon": 79063.8828125,
+     "min_filler_delta": 1.5320802049245685e-05,
+     "memory_channels": [
+      {
+       "channel": 27,
+       "horizon": 18945.32421875,
+       "filler_delta": 5.4401283705374226e-05,
+       "key_spike": 17.365549087524414
+      },
+      {
+       "channel": 33,
+       "horizon": 18655.595703125,
+       "filler_delta": 6.064086846890859e-05,
+       "key_spike": 126.9874496459961
+      },
+      {
+       "channel": 43,
+       "horizon": 53715.63671875,
+       "filler_delta": 1.7477257642894983e-05,
+       "key_spike": 424.8203430175781
+      },
+      {
+       "channel": 54,
+       "horizon": 39381.8046875,
+       "filler_delta": 3.153276338707656e-05,
+       "key_spike": 573.5658569335938
+      },
+      {
+       "channel": 95,
+       "horizon": 79063.8828125,
+       "filler_delta": 1.5320802049245685e-05,
+       "key_spike": 807.062744140625
+      },
+      {
+       "channel": 100,
+       "horizon": 19449.990234375,
+       "filler_delta": 6.538024172186852e-05,
+       "key_spike": 346.03192138671875
+      },
+      {
+       "channel": 110,
+       "horizon": 44441.25,
+       "filler_delta": 2.410722299828194e-05,
+       "key_spike": 905.85986328125
+      },
+      {
+       "channel": 113,
+       "horizon": 61292.296875,
+       "filler_delta": 1.9090119167231023e-05,
+       "key_spike": 1965.68603515625
+      },
+      {
+       "channel": 117,
+       "horizon": 58535.5234375,
+       "filler_delta": 1.773118128767237e-05,
+       "key_spike": 369.8992004394531
+      },
+      {
+       "channel": 118,
+       "horizon": 37096.78125,
+       "filler_delta": 2.930461778305471e-05,
+       "key_spike": 717.7125244140625
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_selective_seed7.pth",
+   "fixed_dt": false,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 102,
+     "slowest_horizon": 1792077.75,
+     "min_filler_delta": 6.120125135566923e-07,
+     "memory_channels": [
+      {
+       "channel": 0,
+       "horizon": 990988.375,
+       "filler_delta": 1.1645184940789477e-06,
+       "key_spike": 374689.25
+      },
+      {
+       "channel": 2,
+       "horizon": 19384.794921875,
+       "filler_delta": 0.0001003444122034125,
+       "key_spike": 24799.6796875
+      },
+      {
+       "channel": 8,
+       "horizon": 23110.994140625,
+       "filler_delta": 5.335006062523462e-05,
+       "key_spike": 131.38531494140625
+      },
+      {
+       "channel": 13,
+       "horizon": 28883.8515625,
+       "filler_delta": 3.8117970689199865e-05,
+       "key_spike": 439.3866271972656
+      },
+      {
+       "channel": 14,
+       "horizon": 56672.28125,
+       "filler_delta": 1.0797458344313782e-05,
+       "key_spike": 99.41417694091797
+      },
+      {
+       "channel": 20,
+       "horizon": 939637.875,
+       "filler_delta": 1.00369209121709e-06,
+       "key_spike": 276181.15625
+      },
+      {
+       "channel": 24,
+       "horizon": 77544.2421875,
+       "filler_delta": 1.554152913740836e-05,
+       "key_spike": 6680.04443359375
+      },
+      {
+       "channel": 57,
+       "horizon": 128502.125,
+       "filler_delta": 7.569527497253148e-06,
+       "key_spike": 1817.3194580078125
+      },
+      {
+       "channel": 58,
+       "horizon": 22972.890625,
+       "filler_delta": 6.628787377849221e-05,
+       "key_spike": 27689.599609375
+      },
+      {
+       "channel": 62,
+       "horizon": 411685.375,
+       "filler_delta": 2.774143922579242e-06,
+       "key_spike": 12987.6513671875
+      },
+      {
+       "channel": 63,
+       "horizon": 54514.515625,
+       "filler_delta": 1.953991704795044e-05,
+       "key_spike": 1246.1748046875
+      },
+      {
+       "channel": 80,
+       "horizon": 44728.0546875,
+       "filler_delta": 2.853837031580042e-05,
+       "key_spike": 252.2822723388672
+      },
+      {
+       "channel": 102,
+       "horizon": 1792077.75,
+       "filler_delta": 6.120125135566923e-07,
+       "key_spike": 87038.0546875
+      },
+      {
+       "channel": 106,
+       "horizon": 51595.34765625,
+       "filler_delta": 2.98223221761873e-05,
+       "key_spike": 602.6246948242188
+      },
+      {
+       "channel": 111,
+       "horizon": 776426.625,
+       "filler_delta": 1.9075914678978734e-06,
+       "key_spike": 439702.1875
+      },
+      {
+       "channel": 125,
+       "horizon": 88547.3515625,
+       "filler_delta": 1.0294003004673868e-05,
+       "key_spike": 114793.53125
+      }
+     ]
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 8,
+     "slowest_horizon": 1109.805419921875,
+     "min_filler_delta": 0.0009222736698575318,
+     "memory_channels": []
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_fixed_dt_seed0.pth",
+   "fixed_dt": true,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 117,
+     "slowest_horizon": 1081.607421875,
+     "min_filler_delta": 0.0010318225249648094,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 967.5418701171875
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 9,
+     "slowest_horizon": 885.029541015625,
+     "min_filler_delta": 0.0013578434009104967,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 854.4401245117188
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_fixed_dt_seed1.pth",
+   "fixed_dt": true,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 122,
+     "slowest_horizon": 953.401123046875,
+     "min_filler_delta": 0.0012675828766077757,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 989.3652954101562
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 70,
+     "slowest_horizon": 911.5298461914062,
+     "min_filler_delta": 0.0009561675251461565,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 998.6158447265625
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_fixed_dt_seed2.pth",
+   "fixed_dt": true,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 3,
+     "slowest_horizon": 776.4078979492188,
+     "min_filler_delta": 0.001215834403410554,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 970.640380859375
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 111,
+     "slowest_horizon": 951.0208129882812,
+     "min_filler_delta": 0.0010213343193754554,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 998.0934448242188
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_fixed_dt_seed3.pth",
+   "fixed_dt": true,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 89,
+     "slowest_horizon": 886.95166015625,
+     "min_filler_delta": 0.0010455424198880792,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 949.1577758789062
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 64,
+     "slowest_horizon": 1229.4111328125,
+     "min_filler_delta": 0.0011021191021427512,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 982.3316650390625
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_fixed_dt_seed4.pth",
+   "fixed_dt": true,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 28,
+     "slowest_horizon": 1016.4290771484375,
+     "min_filler_delta": 0.001100353547371924,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 970.2334594726562
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 42,
+     "slowest_horizon": 895.8323974609375,
+     "min_filler_delta": 0.0013821134343743324,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 937.080078125
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_fixed_dt_seed5.pth",
+   "fixed_dt": true,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 98,
+     "slowest_horizon": 1048.43212890625,
+     "min_filler_delta": 0.001122932997532189,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 925.9871215820312
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 92,
+     "slowest_horizon": 818.27734375,
+     "min_filler_delta": 0.0012708180584013462,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 912.8212280273438
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_fixed_dt_seed6.pth",
+   "fixed_dt": true,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 25,
+     "slowest_horizon": 689.5797119140625,
+     "min_filler_delta": 0.0012575490400195122,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 990.3292236328125
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 112,
+     "slowest_horizon": 1012.5472412109375,
+     "min_filler_delta": 0.0009233495220541954,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 966.6218872070312
+    }
+   ]
+  },
+  {
+   "checkpoint": "haystack_fixed_dt_seed7.pth",
+   "fixed_dt": true,
+   "layers": [
+    {
+     "layer": 0,
+     "slowest_channel": 18,
+     "slowest_horizon": 1177.7408447265625,
+     "min_filler_delta": 0.0011182782473042607,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 915.5386962890625
+    },
+    {
+     "layer": 1,
+     "slowest_channel": 8,
+     "slowest_horizon": 851.9479370117188,
+     "min_filler_delta": 0.0012240152573212981,
+     "memory_channels": [],
+     "slowest_horizon_at_init": 949.1649780273438
+    }
+   ]
+  }
+ ]
+}
