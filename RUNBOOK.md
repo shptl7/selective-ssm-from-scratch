@@ -84,7 +84,12 @@ uv run python train.py --seq_len 1024 --max_steps_per_stage 1500 --seed 0
 uv run python train.py --seq_len 1024 --max_steps_per_stage 1500 --seed 0 --fixed_dt
 ```
 
-The ablation used seeds 0 to 7 of each.
+The ablation used seeds 0 to 7 of each. Then measure recall at 1k, 4k and 16k, with every
+model on the same needles (CPU is fine: about 2 minutes per model on a laptop):
+
+```bash
+uv run python -m experiments.haystack_probe haystack_*_seed*.pth --out haystack_probe
+```
 
 ## 6. Evaluation
 

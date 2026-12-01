@@ -229,20 +229,30 @@ compare), advancing a stage as soon as its loss drops below a threshold.
 the length curriculum to 1,024 on 4× L4. Eight used `Δ` as usual and eight used
 `train.py --fixed_dt`, which zeroes and freezes `dt_proj.weight`. That makes `Δ` a learned
 per-channel constant, while `B` and `C` stay input-dependent. Held-out recall over 256
-needles per length (per-model JSON and training logs in [`results/`](results/); the probe
-script that measured recall at 4k and 16k is not in the repo):
+needles per length, from [`experiments/haystack_probe.py`](experiments/haystack_probe.py)
+run on the saved checkpoints, with every model on the same needles
+([summary](results/haystack_probe/summary.json); per-model JSON next to it, training logs in
+[`results/logs/`](results/logs/)):
 
 | | 1,024 (trained) | 4,096 | 16,384 |
 | :--- | ---: | ---: | ---: |
-| Input-dependent `Δ`, 8 seeds | 100% | 99.7% (98-100) | 84% (41-98) |
-| Fixed `Δ`, 8 seeds | 100% | 47% (44-52) | 11% (9-12) |
+| Input-dependent `Δ`, 8 seeds | 100% | 99.7% (98.8-100) | 85.9% (44.5-99.6) |
+| Fixed `Δ`, 8 seeds | 100% | 48.9% (45.7-57.0) | 14.9% (13.7-17.6) |
+
+The probe is a re-implementation: the original script was lost, but its outputs are in
+`results/haystack_*.json`, and the two agree except for fixed `Δ` at 16k, where the original
+measured 11.1%. That cell depends on the needle draw. Fixed `Δ` at 16k finds every needle
+within 1k tokens of the query, 78% of those 1k to 2k away, and about 2% beyond that (chance
+is 1.7%), so its recall is set by how many needles land near the query: 14.8% of this draw's
+are within 2k, against 12.5% for uniform positions.
 
 At the training length the gate is optional. Beyond it, fixed `Δ` has a hard memory horizon.
-On seed 0 at `L=4,096` it finds every needle within 1.5k tokens of the query, 10 of 40
-between 1.5k and 2.5k, and 2 of 41 beyond that. Its slowest channel forgets on a ~1k-token
+On seed 0 at `L=4,096` it finds 101 of 102 needles within 1.5k tokens of the query, 21 of 60
+between 1.5k and 2.5k, and 3 of 94 beyond that. Its slowest channel forgets on a ~1k-token
 timescale in every seed. That is `1/dt_min` from initialization, which training never moved
-because 1k already covered the task. The input-dependent models probed find every needle
-at every distance up to 4k.
+because 1k already covered the task. The input-dependent models miss 7 of 2,048 needles at
+4k, all more than 2.7k tokens from the query. At 16k they find 99.7% or more of the needles
+within 4k of it, 89% of those 4k to 8k away and 75% beyond.
 
 **The gate lives in a handful of channels.** In the three input-dependent models probed
 (seeds 0, 2 and 5), a few channels in one layer hold `Δ ≈ 0` on filler tokens. That gives
@@ -256,7 +266,7 @@ This is the selective-copy mechanism as designed. A large `Δ` shrinks `bar_A = 
 `bar_A ≈ 1` and `bar_B ≈ 0`, which carries the state through untouched.
 
 Averaged over channels, which is what `visualize.py`'s selectivity ratio does, the spike is
-~1× in 5 of 8 seeds. The channel mean hides the mechanism, so read the per-channel heatmap,
+~1× (0.69× to 1.07× in layer 0) in 5 of 8 seeds. The channel mean hides the mechanism, so read the per-channel heatmap,
 not the average. The plot above is the seed-0 input-dependent model, layer 0, at `L=128`
 (`interpretability/visualize.py --seed 0`): its channel-mean `Δ` is 12.8× the median at the
 key. That stripe across many channels at once does not hold across seeds.
@@ -366,8 +376,9 @@ uv run python -m experiments.eval_enwik8 --checkpoint tf_train_state.pth --slidi
 uv run python -m experiments.benchmark
 uv run python -m experiments.scan_speed    # doubling against chunked scan, at the enwik8 config
 
-# 5. The Delta plot (needs a trained checkpoint)
+# 5. The Delta plot, and the recall probe behind the ablation (both need trained checkpoints)
 uv run python -m interpretability.visualize --checkpoint best_haystack_model.pth
+uv run python -m experiments.haystack_probe haystack_*.pth --out haystack_probe
 
 # 6. Sample from the enwik8 model (recurrent O(1) decoding by default)
 uv run python generate.py --checkpoint best_enwik8_model.pth
@@ -384,7 +395,7 @@ resuming, and troubleshooting.
 | `models/` | The scan (`ssm_scan.py`), the S6 layer, the network, the Transformer baseline, checkpoint loading |
 | `tasks/` | The haystack task and enwik8 |
 | `train.py`, `train_enwiki.py`, `generate.py` | Training and sampling |
-| `experiments/` | The enwik8 evaluation, and the scaling and scan-speed benchmarks |
+| `experiments/` | The enwik8 evaluation, the haystack probe, and the scaling and scan-speed benchmarks |
 | `interpretability/` | The `Δ` plot |
 | `diagnostics/` | The retrieval-cliff diagnosis, and the Delta-memory sweep over seeds |
 | `tests/` | Scan, layer, recurrence, regression and end-to-end tests |

@@ -1,0 +1,31 @@
+### uv run python -m experiments.haystack_probe haystack_{selective,fixed_dt}_seed{0..7}.pth --out results/haystack_probe
+haystack_selective_seed0.pth     input-dependent L=1024 100.0%  L=4096 100.0%  L=16384  92.6% | selectivity 10.98x 1.00x
+haystack_selective_seed1.pth     input-dependent L=1024 100.0%  L=4096 100.0%  L=16384  98.8% | selectivity 0.75x 1.01x
+haystack_selective_seed2.pth     input-dependent L=1024 100.0%  L=4096 100.0%  L=16384  99.6% | selectivity 0.96x 0.39x
+haystack_selective_seed3.pth     input-dependent L=1024 100.0%  L=4096 100.0%  L=16384  94.1% | selectivity 1.07x 0.55x
+haystack_selective_seed4.pth     input-dependent L=1024 100.0%  L=4096  98.8%  L=16384  90.6% | selectivity 17.58x 1.00x
+haystack_selective_seed5.pth     input-dependent L=1024 100.0%  L=4096  99.6%  L=16384  44.5% | selectivity 0.69x 0.99x
+haystack_selective_seed6.pth     input-dependent L=1024 100.0%  L=4096 100.0%  L=16384  82.4% | selectivity 1.02x 0.42x
+haystack_selective_seed7.pth     input-dependent L=1024 100.0%  L=4096  98.8%  L=16384  84.4% | selectivity 1.91x 1.00x
+haystack_fixed_dt_seed0.pth      fixed           L=1024 100.0%  L=4096  48.8%  L=16384  15.2% | selectivity 1.00x 1.00x
+haystack_fixed_dt_seed1.pth      fixed           L=1024 100.0%  L=4096  48.0%  L=16384  13.7% | selectivity 1.00x 1.00x
+haystack_fixed_dt_seed2.pth      fixed           L=1024 100.0%  L=4096  46.9%  L=16384  14.8% | selectivity 1.00x 1.00x
+haystack_fixed_dt_seed3.pth      fixed           L=1024 100.0%  L=4096  45.7%  L=16384  17.6% | selectivity 1.00x 1.00x
+haystack_fixed_dt_seed4.pth      fixed           L=1024 100.0%  L=4096  50.0%  L=16384  14.5% | selectivity 1.00x 1.00x
+haystack_fixed_dt_seed5.pth      fixed           L=1024 100.0%  L=4096  47.7%  L=16384  14.5% | selectivity 1.00x 1.00x
+haystack_fixed_dt_seed6.pth      fixed           L=1024 100.0%  L=4096  57.0%  L=16384  15.2% | selectivity 1.00x 1.00x
+haystack_fixed_dt_seed7.pth      fixed           L=1024 100.0%  L=4096  47.3%  L=16384  14.1% | selectivity 1.00x 1.00x
+input_dependent L=1024   mean 100.0%  range 100.0% to 100.0%
+    by distance: 0-1024 100%
+input_dependent L=4096   mean  99.7%  range 98.8% to 100.0%
+    by distance: 0-1024 100% | 1024-2048 100% | 2048-4096 99%
+input_dependent L=16384  mean  85.9%  range 44.5% to 99.6%
+    by distance: 0-1024 100% | 1024-2048 100% | 2048-4096 100% | 4096-8192 89% | 8192-16384 75%
+fixed           L=1024   mean 100.0%  range 100.0% to 100.0%
+    by distance: 0-1024 100%
+fixed           L=4096   mean  48.9%  range 45.7% to 57.0%
+    by distance: 0-1024 100% | 1024-2048 67% | 2048-4096 5%
+fixed           L=16384  mean  14.9%  range 13.7% to 17.6%
+    by distance: 0-1024 100% | 1024-2048 78% | 2048-4096 6% | 4096-8192 1% | 8192-16384 2%
+wrote 16 probe files and summary.json to results\haystack_probe
+### exit 0
