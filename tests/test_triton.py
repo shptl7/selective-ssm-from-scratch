@@ -24,8 +24,12 @@ def _triton_scan():
     return selective_scan_triton
 
 
+# The largest error over the reference's largest entry, or the largest error itself where the
+# reference is all zeros. A's gradient at L=1 is (no earlier state to decay), and there a GPU
+# fuses h_t - u_t into one fma, which returns the rounding error of u_t (~1e-8) instead of 0.
 def _rel(got, ref):
-    return ((got.double() - ref).abs().max() / ref.abs().max().clamp_min(1e-12)).item()
+    scale = ref.abs().max()
+    return ((got.double() - ref).abs().max() / (scale if scale > 0 else 1)).item()
 
 
 @pytest.mark.parametrize("L", [1, 32, 70])  # one step, exactly one chunk, chunks plus a padded tail
