@@ -3,10 +3,10 @@ Memory and step-time scaling: SSMNet vs a causal Transformer baseline.
 
 Measures a full forward+backward training step.
 
-Memory expectation: the scan uses a custom autograd Function that saves 2 tensors
-regardless of L (models/ssm_scan.py), so SSM memory should be linear in L. Compare
-against --naive-scan, which differentiates through the doubling loop instead and
-should show the O(L log L) growth this replaced.
+Memory expectation: the scan is a custom autograd Function whose saved memory is O(L)
+(models/ssm_scan.py), so SSM memory should be linear in L. Compare against
+--naive-scan, which differentiates through the doubling loop instead and should show
+the O(L log L) growth this replaced.
 """
 
 import argparse
@@ -73,7 +73,7 @@ def benchmark_model(model_name, seq_len):
             model = SSMNet(args.vocab_size, args.d_model, args.n_layers).to(device)
             if args.naive_scan:
                 for _, layer in model.layers:
-                    layer.scan_recompute = False
+                    layer.scan = "naive"
         else:
             model = TransformerBaseline(args.vocab_size, args.d_model, args.n_layers).to(device)
 
@@ -124,7 +124,7 @@ print(f"Benchmarking on {device}")
 if not CUDA:
     print("WARNING: no CUDA, so no memory column (CPU has no peak-allocated counter).")
 print(f"   d_model={args.d_model} n_layers={args.n_layers} batch={args.batch_size}")
-print(f"   scan: {'naive graph (O(L log L) memory)' if args.naive_scan else 'recompute (O(L) memory)'}")
+print(f"   scan: {'naive graph (O(L log L) memory)' if args.naive_scan else 'fused (O(L) memory)'}")
 print(f"{'Length':<10} | {'Model':<12} | {'Memory (MB)':<12} | {'Time (s)':<10}")
 print("-" * 55)
 

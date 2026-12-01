@@ -39,3 +39,33 @@ def test_layer_handles_length_one():
     layer = SelectiveSSM(d_model=16, d_state=8)
     assert layer(torch.randn(1, 1, 16)).shape == (1, 1, 16)
 
+
+
+def test_scan_modes_agree():
+    """fused, chunked and naive compute the same layer, forward and backward."""
+    torch.manual_seed(0)
+    layer = SelectiveSSM(d_model=16, d_state=8).double()
+    u = torch.randn(2, 70, 16, dtype=torch.float64)
+    results = {}
+    for scan in ("fused", "chunked", "naive"):
+        layer.scan = scan
+        layer.zero_grad()
+        out = layer(u)
+        out.pow(2).sum().backward()
+        results[scan] = (out.detach(), [p.grad.clone() for p in layer.parameters()])
+    ref_out, ref_grads = results["chunked"]
+    for scan in ("fused", "naive"):
+        out, grads = results[scan]
+        assert (out - ref_out).abs().max() < 1e-10, f"{scan}: output differs"
+        worst = max((g - r).abs().max().item() for g, r in zip(grads, ref_grads))
+        assert worst < 1e-9, f"{scan}: worst gradient difference {worst:.3e}"
+
+
+def test_unknown_scan_is_an_error():
+    layer = SelectiveSSM(d_model=16, d_state=8)
+    layer.scan = "chunk"
+    try:
+        layer(torch.randn(1, 4, 16))
+    except ValueError:
+        return
+    raise AssertionError("a misspelled scan mode ran silently")

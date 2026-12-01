@@ -1,6 +1,6 @@
 import torch
 
-from models.ssm_scan import parallel_scan, sequential_scan
+from models.ssm_scan import parallel_scan, selective_scan, sequential_scan
 
 
 def test_scan_correctness():
@@ -126,3 +126,52 @@ def test_double_backward_errors_loudly():
         return
     raise AssertionError("double backward silently produced a value")
 
+
+
+def _s6_inputs(B, L, D, N, dtype=torch.float64):
+    """x, dt, A, Bm, Cm in the ranges the layer produces: dt > 0, A < 0."""
+    x = torch.randn(B, L, D, dtype=dtype)
+    dt = torch.rand(B, L, D, dtype=dtype) * 0.5 + 0.01
+    A = -torch.rand(D, N, dtype=dtype) * 3 - 0.1
+    Bm, Cm = torch.randn(B, L, N, dtype=dtype), torch.randn(B, L, N, dtype=dtype)
+    return [t.requires_grad_(True) for t in (x, dt, A, Bm, Cm)]
+
+
+def _s6_materialized(x, dt, A, Bm, Cm):
+    """The same recurrence with bar_A and dt*B*x built at full size, one step at a time."""
+    bar_A = torch.exp(dt.unsqueeze(-1) * A)
+    u = dt.unsqueeze(-1) * Bm.unsqueeze(2) * x.unsqueeze(-1)
+    B, L, D, N = bar_A.shape
+    h = sequential_scan(bar_A.reshape(B, L, -1), u.reshape(B, L, -1)).view(B, L, D, N)
+    return (h * Cm.unsqueeze(2)).sum(-1)
+
+
+def test_selective_scan_matches_materialized():
+    """Folding the discretization in must not change y or any of the five gradients."""
+    torch.manual_seed(0)
+    for L in [1, 5, 32, 70]:  # one step, a partial chunk, exactly one chunk, chunks plus a padded tail
+        ins = _s6_inputs(2, L, 3, 4)
+        w = torch.randn(2, L, 3, dtype=torch.float64)
+        y, y_ref = selective_scan(*ins), _s6_materialized(*ins)
+        grads = torch.autograd.grad((y * w).sum(), ins)
+        grads_ref = torch.autograd.grad((y_ref * w).sum(), ins)
+        assert (y - y_ref).abs().max() < 1e-12, f"L={L}: forward differs"
+        for name, g, r in zip(("x", "dt", "A", "B", "C"), grads, grads_ref):
+            diff = (g - r).abs().max().item()
+            assert diff < 1e-12, f"L={L}: grad wrt {name} differs by {diff:.3e}"
+
+
+def test_selective_scan_gradcheck():
+    torch.manual_seed(0)
+    for L in [1, 5, 70]:
+        assert torch.autograd.gradcheck(selective_scan, _s6_inputs(2, L, 3, 4),
+                                        eps=1e-6, atol=1e-8, rtol=1e-5), f"gradcheck failed at L={L}"
+
+
+def test_selective_scan_keeps_no_scan_sized_tensor():
+    """The point of fusing: nothing of shape (B, L, D*N) survives until backward."""
+    B, L, D, N = 1, 256, 8, 16
+    saved = []
+    with torch.autograd.graph.saved_tensors_hooks(lambda t: (saved.append(t.numel()), t)[1], lambda t: t):
+        selective_scan(*_s6_inputs(B, L, D, N, dtype=torch.float32))
+    assert saved and max(saved) < B * L * D * N, f"saved numels {saved}; scan-sized is {B * L * D * N}"

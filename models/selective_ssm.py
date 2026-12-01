@@ -4,7 +4,9 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from models.ssm_scan import parallel_scan
+from models.ssm_scan import parallel_scan, selective_scan
+
+SCANS = ("fused", "triton", "chunked", "naive")
 
 
 class SelectiveSSM(nn.Module):
@@ -29,10 +31,15 @@ class SelectiveSSM(nn.Module):
         self.d_state = d_state
         self.d_conv = d_conv
 
-        # False makes autograd differentiate through the doubling loop directly
-        # (O(L log L) activation memory). Only useful for benchmarking the
-        # difference - see experiments/benchmark.py --naive-scan.
-        self.scan_recompute = True
+        # How forward() runs the recurrence. All four compute the same thing:
+        #   fused:   selective_scan, which keeps no (B, L, d_inner*d_state) tensor for backward
+        #   triton:  the same op as Triton kernels (models/ssm_triton.py); CUDA, or CPU
+        #            with TRITON_INTERPRET=1
+        #   chunked: materialize bar_A and scan_x, then parallel_scan with recompute
+        #   naive:   the same, with autograd through the doubling loop (O(L log L)
+        #            memory); see experiments/benchmark.py --naive-scan
+        # return_internals=True always takes the materialized path, since it returns h.
+        self.scan = "fused"
 
         # Input projection
         self.in_proj = nn.Linear(d_model, self.d_inner * 2)
@@ -100,7 +107,7 @@ class SelectiveSSM(nn.Module):
         Args:
             u: (Batch, Length, D_model)
         """
-        B, L, _ = u.shape
+        L = u.shape[1]
 
         #Expand input
         xz = self.in_proj(u)
@@ -125,6 +132,39 @@ class SelectiveSSM(nn.Module):
         # A_log is (d_inner, d_state) -> exp() gives positive A -> negate gives negative A (decay)
         A = -torch.exp(self.A_log.float())   
 
+        if self.scan not in SCANS:
+            raise ValueError(f"scan must be one of {SCANS}, got {self.scan!r}")
+        if self.scan in ("fused", "triton") and not return_internals:
+            if self.scan == "triton":
+                from models.ssm_triton import selective_scan_triton as scan_fn
+            else:
+                scan_fn = selective_scan
+            y = scan_fn(x, dt, A, B_ssm, C_ssm)
+        else:
+            y, h = self._materialized_scan(x, dt, A, B_ssm, C_ssm)
+
+        # Add skip connection D * u
+        y = y + x * self.D
+
+        # Gating (Mamba style): multiply by SiLU of the "z" branch
+        y = y * F.silu(z)
+
+        # Output projection
+        out = self.out_proj(y)
+
+        if return_internals:
+            return out, {
+                "delta": dt,      # The "Gate" (B, L, D_inner)
+                "state": h,       # The Memory (B, L, D_inner, D_state)
+                "z": z            # The Output Gate
+            }
+
+        return out
+
+    def _materialized_scan(self, x, dt, A, B_ssm, C_ssm):
+        """The recurrence with bar_A, scan_x and h built at full size. Returns (y, h)."""
+        B, L, _ = x.shape
+
         # Discretize A
         # We need to unsqueeze to match dimensions
         dt_bs = dt.unsqueeze(-1) # (B, L, d_inner, 1)
@@ -147,35 +187,18 @@ class SelectiveSSM(nn.Module):
         bar_A_flat = bar_A.view(B, L, -1)
         scan_x_flat = scan_x.view(B, L, -1)
         
-        h_flat = parallel_scan(bar_A_flat, scan_x_flat, recompute=self.scan_recompute)
+        h_flat = parallel_scan(bar_A_flat, scan_x_flat, recompute=self.scan != "naive")
         
         # Reshape back to (B, L, d_inner, d_state)
         h = h_flat.view(B, L, self.d_inner, self.d_state)
 
-        # Compute Output (y = C*h + D*u)
+        # Compute Output (y = C*h)
         # C_ssm is (B, L, d_state)
         C_ssm_bs = C_ssm.unsqueeze(2) # (B, L, 1, d_state)
         
         # Project state to output: Sum over d_state dimension
         y = torch.sum(h * C_ssm_bs, dim=-1) # (B, L, d_inner)
-        
-        # Add skip connection D * u
-        y = y + x * self.D
-        
-        # Gating (Mamba style): multiply by SiLU of the "z" branch
-        y = y * F.silu(z)
-        
-        # Output projection
-        out = self.out_proj(y)
-
-        if return_internals:
-            return out, {
-                "delta": dt,      # The "Gate" (B, L, D_inner)
-                "state": h,       # The Memory (B, L, D_inner, D_state)
-                "z": z            # The Output Gate
-            }
-
-        return out
+        return y, h
 
     def allocate_inference_cache(self, batch_size, device=None, dtype=None):
         """Zero-initialized (h, conv_state) for recurrent decoding.
