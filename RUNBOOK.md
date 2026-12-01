@@ -44,6 +44,10 @@ The defaults supply the rest, and match the arguments saved in the run's
 GPU (32 effective), lr 4e-4 with 500 warmup steps and cosine decay to zero at
 `--max_steps`, and weight decay 0.01 on everything except `A_log` and `D`.
 
+`--scan` (default `fused`) changes how each layer computes the recurrence, not what it
+computes. The reported run predates it and materialized `bar_A` and `h`, which
+`--scan chunked` still does. `--scan triton` runs the Triton kernels.
+
 `--no_grad_checkpoint` because a 24 GB card holds the activations (peak 6.3 GB per GPU)
 and checkpointing recomputes every block in backward. Checkpointing is on by default,
 and the 2× T4 run kept it on.
@@ -73,7 +77,10 @@ uv run torchrun --nproc_per_node=4 train_enwiki.py --arch transformer --d_model 
 ```
 
 1,878,400 parameters: 4 layers, 4 heads, pre-norm, no dropout. For the 8,192-context
-run, keep the tokens per step the same with `--seq_len 8192 --batch_size 1`.
+run, keep the tokens per step the same with `--seq_len 8192 --batch_size 1`. Without a
+warmup that run stalled (see the README). `--seq_warmup_steps 5000` trains on 1k, then 2k,
+then 4k rows for the first 5,000 steps, splitting each batch so tokens per step stay the
+same.
 
 ## 5. Haystack runs
 

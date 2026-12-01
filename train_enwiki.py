@@ -36,6 +36,7 @@ from torch.utils.data import DataLoader
 from torch.utils.data.distributed import DistributedSampler
 
 from models.network import SSMNet
+from models.selective_ssm import SCANS
 from models.transformer_baseline import TransformerBaseline
 from tasks.enwik8 import Enwik8Dataset
 
@@ -61,6 +62,13 @@ parser.add_argument("--no_grad_checkpoint", dest="grad_checkpoint", action="stor
 parser.add_argument("--compile", action="store_true",
                     help="torch.compile the model. May fuse the scan's elementwise "
                          "ops (we are bandwidth-bound), but validate with the tests.")
+parser.add_argument("--scan", choices=SCANS, default="fused",
+                    help="ssm only: how each layer runs the recurrence; see SelectiveSSM.scan.")
+parser.add_argument("--seq_warmup_steps", type=int, default=0,
+                    help="Context-length warmup: train on shorter rows for this many steps, "
+                         "doubling from --seq_warmup_start to --seq_len in equal stages. "
+                         "Each batch is the same tokens reshaped, so tokens per step are unchanged.")
+parser.add_argument("--seq_warmup_start", type=int, default=1024)
 
 parser.add_argument("--max_steps", type=int, default=200_000)
 parser.add_argument("--warmup_steps", type=int, default=500)
@@ -78,6 +86,10 @@ parser.add_argument("--state", default="train_state.pth",
                     help="Full resumable state (model+optimizer+step).")
 parser.add_argument("--resume", default=None)
 args = parser.parse_args()
+if args.seq_warmup_steps:
+    ratio = args.seq_len // args.seq_warmup_start
+    if args.seq_len % args.seq_warmup_start or ratio & (ratio - 1):
+        parser.error("--seq_len must be --seq_warmup_start times a power of two")
 
 
 # --- DISTRIBUTED SETUP -------------------------------------------------------
@@ -114,7 +126,10 @@ if IS_DDP and MAIN:
 log(f"   context {args.seq_len} | batch {args.batch_size}/GPU "
     f"= {args.batch_size * WORLD} effective | lr {lr:.2e}")
 log(f"   {args.arch}: d_model={args.d_model} n_layers={args.n_layers} "
-    + (f"n_head={args.n_head}" if args.arch == "transformer" else f"d_state={args.d_state}"))
+    + (f"n_head={args.n_head}" if args.arch == "transformer" else f"d_state={args.d_state} scan={args.scan}"))
+if args.seq_warmup_steps:
+    log(f"   context-length warmup: {args.seq_warmup_start} -> {args.seq_len} over "
+        f"{args.seq_warmup_steps} steps")
 if args.arch == "ssm":
     log(f"   scan channels = {chan:,} -> one intermediate is {per_tensor_gb*1024:.0f} MB")
 log(f"   grad_checkpoint={args.grad_checkpoint} | budget {args.time_budget/3600:.1f}h")
@@ -152,6 +167,8 @@ else:
         d_state=args.d_state, d_conv=4, expand=args.expand,
         grad_checkpoint=args.grad_checkpoint,
     ).to(device)
+    for _, layer in model.layers:
+        layer.scan = args.scan
 log(f"Model Parameters: {sum(p.numel() for p in model.parameters()):,}")
 
 if args.compile:
@@ -184,6 +201,14 @@ def lr_at(step):
         return lr * step / max(1, args.warmup_steps)
     progress = (step - args.warmup_steps) / max(1, args.max_steps - args.warmup_steps)
     return lr * 0.5 * (1 + math.cos(math.pi * min(progress, 1.0)))
+
+
+def train_len(step):
+    """Row length at this step: --seq_len, or a power-of-two fraction of it during warmup."""
+    if step >= args.seq_warmup_steps:
+        return args.seq_len
+    stages = (args.seq_len // args.seq_warmup_start).bit_length() - 1
+    return args.seq_warmup_start << (step * stages // args.seq_warmup_steps)
 
 
 # --- RESUME ------------------------------------------------------------------
@@ -239,6 +264,7 @@ t_start = time.time()
 step = start_step
 epoch = 0
 window, tokens = [], 0
+row_len = args.seq_len if not args.seq_warmup_steps else None  # logs the first warmup stage
 stop_reason = "reached --max_steps"
 
 while step < args.max_steps:
@@ -256,6 +282,13 @@ while step < args.max_steps:
             g["lr"] = lr_at(step)
 
         x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+        rows = train_len(step)
+        if rows != row_len:
+            row_len = rows
+            log(f"   step {step}: training on {rows}-token rows")
+        if rows < args.seq_len:
+            # Splitting a row keeps every target the true next byte of its input.
+            x, y = x.reshape(-1, rows), y.reshape(-1, rows)
         optimizer.zero_grad(set_to_none=True)
         try:
             loss = criterion(model(x).view(-1, args.vocab_size), y.view(-1))
