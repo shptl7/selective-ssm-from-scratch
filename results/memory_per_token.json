@@ -15,6 +15,28 @@
  "models": {
   "ssm": {
    "saved_bytes": {
+    "256": 6986240,
+    "512": 12971520,
+    "1024": 24942080,
+    "2048": 48883200,
+    "4096": 96765440
+   },
+   "scan_sized_storages": {
+    "256": 0,
+    "512": 0,
+    "1024": 0,
+    "2048": 0,
+    "4096": 0
+   },
+   "fit": {
+    "bytes_constant": 1000960.0000138141,
+    "bytes_per_token": 23379.99999999282,
+    "bytes_per_token_squared": 3.637978807091713e-12
+   },
+   "floats_per_token_per_layer": 2922.4999999991023
+  },
+  "ssm_materialized": {
+   "saved_bytes": {
     "256": 32152064,
     "512": 63303168,
     "1024": 125605376,
@@ -58,6 +80,8 @@
    "floats_per_token_per_layer": 3140.9999999990496
   }
  },
- "ratio_per_token": 4.842566061763745,
- "crossover_tokens": 1005.7916666663559
+ "ratio_per_token": 0.9304361668258474,
+ "crossover_tokens": -18.208333333328937,
+ "ratio_per_token_materialized": 4.842566061763745,
+ "crossover_tokens_materialized": 1005.7916666663559
 }

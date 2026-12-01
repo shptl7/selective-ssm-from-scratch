@@ -18,7 +18,9 @@ context; and a **parallel associative scan** so the linear recurrence
    sequential depth of `32 + log₂(L/32)`. The pure doubling scan (`O(log L)` depth,
    `O(L log L)` work) stays as the differentiable reference. Both are verified against a
    sequential reference in [`tests/test_engine.py`](tests/test_engine.py) (forward and backward, ragged
-   lengths included).
+   lengths included). The layer calls it through `selective_scan`, which folds the
+   discretization into the scan's autograd Function, so no `(B, L, d_inner·d_state)` tensor is
+   kept for backward. [`models/ssm_triton.py`](models/ssm_triton.py) is the same op as Triton kernels.
 2. **Selective Mechanism** ([`models/selective_ssm.py`](models/selective_ssm.py)):
    `Δ_t` is projected from the input and acts as an input-dependent forget gate.
 3. **Mechanistic Interpretability** ([`interpretability/visualize.py`](interpretability/visualize.py)):
@@ -45,8 +47,8 @@ context; and a **parallel associative scan** so the linear recurrence
 > writes raw numbers to CSV alongside the plot.
 
 Measured on a Tesla T4, `d_model=128`, 2 layers, batch 1, forward+backward. These SSM times
-use the doubling scan: the chunked scan below came later and has not been re-measured on a
-T4.
+use the doubling scan with `bar_A`, `scan_x` and `h` materialized: the chunked and fused
+scans below came later and have not been re-measured on a T4.
 
 | Seq len | SSM mem | Transformer mem | SSM time | Transformer time |
 | ---: | ---: | ---: | ---: | ---: |
@@ -63,21 +65,24 @@ because it is the honest result and it has a clear explanation:
 - They cross at **L ≈ 35,000**. At 128k the projection is ~35 GB (SSM) vs ~132 GB
   (Transformer).
 
-Linearity is not the same as being cheaper. The SSM's constant factor is large because it
-materializes `bar_A`, `scan_x` and `h`, each `d_inner × d_state` = **4,096 floats per token
+Linearity is not the same as being cheaper. The SSM's constant factor was large because it
+materialized `bar_A`, `scan_x` and `h`, each `d_inner × d_state` = **4,096 floats per token
 per layer**. Counting what a training step keeps for backward
 ([JSON](results/memory_per_token.json), from
-[`experiments/memory_per_token.py`](experiments/memory_per_token.py)), the SSM holds 15,210
-floats per token per layer against 3,141 for the Transformer outside its attention. It pays
-~4.8× per token to buy linear scaling, and on the T4 that only pays off past ~35k tokens.
+[`experiments/memory_per_token.py`](experiments/memory_per_token.py)), that path holds 15,210
+floats per token per layer against 3,141 for the Transformer outside its attention. It paid
+~4.8× per token to buy linear scaling, and on the T4 that only paid off past ~35k tokens.
 How far out depends on the attention kernel: on CPU, where attention keeps its `L × L`
-weights for backward, the Transformer's saved memory passes the SSM's at about 1k tokens.
+weights for backward, the Transformer's saved memory passed the SSM's at about 1k tokens.
 
 The fused Mamba kernel avoids exactly this: it keeps the `(L, d_inner, d_state)` state in
-SRAM and writes only `(L, d_inner)`. Folding the discretization into `_SelectiveScan` and
-recomputing `bar_A`/`h` in backward would recover most of that `d_state` = **16× factor**
-and move the crossover down to a few thousand tokens. That is the highest-value remaining
-optimization.
+SRAM and writes only `(L, d_inner)`. The default path here, `selective_scan`, now folds the
+discretization into the scan's autograd Function and rebuilds `bar_A` and `h` in backward
+(details under [Honest complexity accounting](#honest-complexity-accounting)). The same count
+gives it **2,922 floats per token per layer, 0.93× the Transformer's**, with no
+scan-width tensor kept at all, so in what it keeps for backward the SSM is now cheaper at
+every length. Peak GPU memory also counts what each pass builds while it runs, and the T4
+table above has not been re-measured.
 
 ### enwik8 (byte-level LM)
 
@@ -304,9 +309,10 @@ median. That isn't what the model needs, and whether it passed depended on the s
 
 | | This repo | Reference Mamba |
 | :--- | :--- | :--- |
-| Scan sequential depth | `32 + log₂(L/32)` (chunked) | `O(L)`, but fused |
+| Scan sequential depth | `32 + log₂(L/32)` (chunked), `L` (Triton) | `O(L)`, but fused |
 | Scan total work | `O(L)` (chunked) | `O(L)` |
 | Training activation memory | `O(L)` | `O(L)` |
+| Scan-width tensors kept for backward | none (fused), 3 per layer (chunked) | none |
 | Autoregressive inference | `O(1)` per token | `O(1)` per token |
 
 **Recurrent inference is implemented.** `SelectiveSSM.step(u_t, h, conv_state)` and
@@ -347,7 +353,7 @@ factor was the cost. `_SelectiveScan` now runs `_chunked_scan`. Inside chunks of
 runs the plain recurrence, with all chunks advancing together. It doubles only over the
 `L/32` chunk end states, then makes one pass to carry each chunk's incoming state through
 it. On a laptop CPU (an i7-12700H) at the enwik8 config, batch 8 at `L=1024`, the scan alone
-is 10× faster with the default 32-step chunks and a full forward + backward 3.1× faster
+is 10× faster with the default 32-step chunks and a full forward + backward 3.2× faster
 ([JSON](results/scan_speed_cpu.json), from [`experiments/scan_speed.py`](experiments/scan_speed.py)).
 Gradients match the doubling scan to 1e-6 relative, and the saved-tensor count is still 2.
 On one L4, a full training step at that config (batch 8) drops from 1,484 ms to 346 ms (4.3×)
@@ -356,8 +362,35 @@ and peak memory from 6.25 to 5.50 GB, and at `L=8192`, batch 1, the step is 5.2�
 21.5k tok/s above predates this. The step times suggest ~90k tok/s, about 9× short of the
 Transformer, but no training run has measured it.
 
-What's left against reference Mamba is the constant factor. This still materializes
-`bar_A`, `scan_x` and `h` at `(B, L, d_inner·d_state)`, which a fused kernel never writes out.
+**The fused scan keeps nothing scan-sized between the passes.** `_SelectiveScan` still
+needed `bar_A` and `scan_x` materialized, so autograd kept three `(B, L, d_inner·d_state)`
+tensors per layer (`bar_A`, `scan_x` and `h`) from forward to backward.
+`selective_scan` ([`models/ssm_scan.py`](models/ssm_scan.py)) takes `x`, `Δ`, `A`, `B` and `C`
+instead. Forward builds `bar_A`, `u = Δ·B·x` and `h` only to produce `y`, autograd keeps the
+five inputs, and backward rebuilds `bar_A` and `h` and runs
+
+```
+g_t = C_t · dL/dy_t + bar_A_{t+1} · g_{t+1}
+dL/d(Δ_t·A) = g_t · bar_A_t · h_{t-1} = g_t · (h_t - u_t)
+```
+
+The second line is why backward needs no shifted copy of `h`. It matches the materialized
+path to 1e-12 in float64, forward and all five gradients, and passes `gradcheck`
+([`tests/test_engine.py`](tests/test_engine.py)). A training step keeps 2,922 floats per token
+per layer instead of 15,210 (above). Despite the extra forward scan in backward, a full
+forward + backward on the same laptop CPU takes 6,573 ms against 8,007 ms for the chunked
+scan with everything materialized ([JSON](results/scan_speed_cpu.json)). It is the layer's
+default; `layer.scan` selects the older paths.
+
+Each pass still builds those tensors at full size, one layer at a time, which a fused
+kernel never does. [`models/ssm_triton.py`](models/ssm_triton.py) is the same op as two Triton
+kernels. One program per batch row and block of 16 channels walks the sequence with that
+block's state in registers, writing only `y` and the state every 32 steps, and backward
+replays each 32-step chunk from its saved state. It matches the PyTorch op to within 1e-5
+relative, forward and all five gradients ([`tests/test_triton.py`](tests/test_triton.py), which
+runs the kernels on CPU through Triton's interpreter). It walks the sequence one step at a time per
+block, so whether it beats the chunked scan depends on the GPU, and it has not been timed
+on one yet.
 
 ## Usage
 
@@ -365,7 +398,7 @@ Everything runs through [uv](https://docs.astral.sh/uv/). The tests need no GPU.
 
 ```bash
 uv sync
-uv run pytest                    # all 43 tests, a few minutes on CPU
+uv run pytest                    # all 52 tests, a few minutes on CPU (the 4 Triton ones skip off Linux)
 uv run pytest -m "not slow"      # skip the three convergence tests
 uv run ruff check .
 
@@ -379,6 +412,7 @@ uv run python train_enwiki.py                                         # 1 GPU
 uv run torchrun --nproc_per_node=4 train_enwiki.py                    # 4 GPUs (DDP)
 uv run torchrun --nproc_per_node=4 train_enwiki.py --resume train_state.pth
 uv run torchrun --nproc_per_node=4 train_enwiki.py --arch transformer --d_model 192
+uv run torchrun --nproc_per_node=4 train_enwiki.py --scan triton      # the Triton kernels
 
 # 3. Evaluate: BPC by context length, Delta by byte, decode cost (-> enwik8_eval.json)
 uv run python -m experiments.eval_enwik8 --checkpoint train_state.pth
@@ -386,7 +420,7 @@ uv run python -m experiments.eval_enwik8 --checkpoint tf_train_state.pth --slidi
 
 # 4. Memory and step-time scaling -> benchmark_results.png + .csv
 uv run python -m experiments.benchmark
-uv run python -m experiments.scan_speed    # doubling against chunked scan, at the enwik8 config
+uv run python -m experiments.scan_speed    # doubling, chunked, fused (and Triton on CUDA), enwik8 config
 uv run python -m experiments.memory_per_token  # activation bytes per token, no GPU needed
 
 # 5. The Delta plot, and the recall probe behind the ablation (both need trained checkpoints)
@@ -406,7 +440,7 @@ resuming, and troubleshooting.
 
 | Path | What it is |
 | :--- | :--- |
-| `models/` | The scan (`ssm_scan.py`), the S6 layer, the network, the Transformer baseline, checkpoint loading |
+| `models/` | The scans (`ssm_scan.py`, and `ssm_triton.py` as Triton kernels), the S6 layer, the network, the Transformer baseline, checkpoint loading |
 | `tasks/` | The haystack task and enwik8 |
 | `train.py`, `train_enwiki.py`, `generate.py` | Training and sampling |
 | `experiments/` | The enwik8 evaluation, the recall and channel probes, and the memory, scaling and scan-speed benchmarks |
