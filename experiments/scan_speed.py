@@ -6,11 +6,15 @@ available: the scan alone, and a full training step (forward and backward).
 
 The doubling path is timed by swapping _chunked_scan for _hillis_steele inside the
 recompute Function, so the two paths share everything except the scan itself, and the
-chunked path's gradients are compared against it. The L4 numbers in
-results/scan_speed.json come from the same swap, run from notebooks/l4x4_runs.ipynb.
+chunked path's gradients are compared against it. Those rows run the layer with
+scan="chunked" (bar_A and scan_x materialized). The step is then timed with the default
+fused scan and, on CUDA with triton installed, the Triton kernels at each --blocks
+BLOCK_D, all checked against the same reference gradients. The L4 numbers in
+results/scan_speed.json come from notebooks/l4x4_runs.ipynb.
 """
 
 import argparse
+import importlib.util
 import json
 import platform
 import time
@@ -24,10 +28,12 @@ from models.network import SSMNet
 parser = argparse.ArgumentParser()
 parser.add_argument("--shapes", nargs="+", default=["8x1024", "1x8192"], help="BATCHxLENGTH")
 parser.add_argument("--chunks", type=int, nargs="+", default=[16, 32, 64])
+parser.add_argument("--blocks", type=int, nargs="+", default=[8, 16, 32], help="Triton BLOCK_D values")
 parser.add_argument("--steps", type=int, default=3, help="timed repeats, after one warm-up")
 parser.add_argument("--out", default="scan_speed.json")
 args = parser.parse_args()
 CUDA = torch.cuda.is_available()
+TRITON = CUDA and importlib.util.find_spec("triton") is not None
 dev = "cuda" if CUDA else "cpu"
 chunked, default_chunk = S._chunked_scan, S.CHUNK
 
@@ -72,6 +78,19 @@ def measure(B, L):
         F.cross_entropy(model(tok[:, :-1]).reshape(-1, 256), tok[:, 1:].reshape(-1)).backward()
         return [p.grad.clone() for p in model.parameters()]
 
+    def use(scan):
+        for _, layer in model.layers:
+            layer.scan = scan
+
+    def row(name, ref):
+        err = max(((g - h).abs().max() / (h.abs().max() + 1e-12)).item() for g, h in zip(grads(), ref))
+        ms, gb = timed(grads)
+        r[name] = {"ms": ms, "peak_gb": gb, "max_rel_grad_diff": err,
+                   "speedup": r["step_doubling"]["ms"] / ms}
+        print(f"  training step   {name[5:]:<10} {r[name]['speedup']:5.2f}x faster "
+              f"({r['step_doubling']['ms']:.0f} -> {ms:.0f} ms) | max relative grad diff {err:.1e}", flush=True)
+
+    use("chunked")
     S._chunked_scan = S._hillis_steele
     ref = grads()
     ms, gb = timed(grads)
@@ -79,13 +98,19 @@ def measure(B, L):
     S._chunked_scan = chunked
     for c in args.chunks:
         S.CHUNK = c
-        err = max(((g - h).abs().max() / (h.abs().max() + 1e-12)).item() for g, h in zip(grads(), ref))
-        ms, gb = timed(grads)
-        r[f"step_chunk{c}"] = {"ms": ms, "peak_gb": gb, "max_rel_grad_diff": err,
-                               "speedup": r["step_doubling"]["ms"] / ms}
-        print(f"  training step   CHUNK={c:<3} {r[f'step_chunk{c}']['speedup']:5.2f}x faster "
-              f"({r['step_doubling']['ms']:.0f} -> {ms:.0f} ms) | max relative grad diff {err:.1e}", flush=True)
+        row(f"step_chunk{c}", ref)
     S.CHUNK = default_chunk
+    use("fused")
+    row("step_fused", ref)
+    if TRITON:
+        import models.ssm_triton as K
+        use("triton")
+        default_block = K.BLOCK_D
+        for bd in args.blocks:
+            K.BLOCK_D = bd
+            row(f"step_triton_bd{bd}", ref)
+        K.BLOCK_D = default_block
+    use("fused")
     return r
 
 

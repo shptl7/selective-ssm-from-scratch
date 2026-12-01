@@ -1,6 +1,7 @@
 """
 Activation memory of one training step, per token: SSMNet against the causal Transformer at the
-benchmark config (d_model=128, 2 layers, batch 1).
+benchmark config (d_model=128, 2 layers, batch 1). The SSM is measured twice: with the default
+fused scan, and with bar_A and scan_x materialized ("ssm_materialized", scan="chunked").
 
     uv run python -m experiments.memory_per_token --out memory_per_token.json
 
@@ -50,8 +51,15 @@ def saved_bytes(model, L):
     return sum(storages.values()), len(scan)
 
 
+def ssm(scan):
+    model = SSMNet(args.vocab_size, args.d_model, args.n_layers)
+    for _, layer in model.layers:
+        layer.scan = scan
+    return model
+
+
 res = {"config": vars(args), "models": {}}
-for name, model in (("ssm", SSMNet(args.vocab_size, args.d_model, args.n_layers)),
+for name, model in (("ssm", ssm("fused")), ("ssm_materialized", ssm("chunked")),
                     ("transformer", TransformerBaseline(args.vocab_size, args.d_model, args.n_layers))):
     model.train()
     rows = [(L, *saved_bytes(model, L)) for L in args.lengths]
@@ -68,12 +76,15 @@ for name, model in (("ssm", SSMNet(args.vocab_size, args.d_model, args.n_layers)
           f" | per token^2 {b:.3g} bytes | storages the scan's width per token: "
           + ", ".join(f"{r[2]} at L={r[0]}" for r in rows), flush=True)
 
-ssm, tf = res["models"]["ssm"]["fit"], res["models"]["transformer"]["fit"]
-res["ratio_per_token"] = ssm["bytes_per_token"] / tf["bytes_per_token"]
-# Where the Transformer's attention term catches up with the SSM's larger per-token cost.
-res["crossover_tokens"] = (ssm["bytes_per_token"] - tf["bytes_per_token"]) / tf["bytes_per_token_squared"]
-print(f"SSM / Transformer per token: {res['ratio_per_token']:.1f}x | crossover at "
-      f"L = {res['crossover_tokens']:,.0f} tokens (saved tensors only)")
+tf = res["models"]["transformer"]["fit"]
+for name, key in (("ssm", ""), ("ssm_materialized", "_materialized")):
+    fit = res["models"][name]["fit"]
+    res["ratio_per_token" + key] = fit["bytes_per_token"] / tf["bytes_per_token"]
+    # Where the Transformer's attention term catches up with the SSM's per-token cost;
+    # negative means the SSM keeps less at every length.
+    res["crossover_tokens" + key] = (fit["bytes_per_token"] - tf["bytes_per_token"]) / tf["bytes_per_token_squared"]
+    print(f"{name} / Transformer per token: {res['ratio_per_token' + key]:.2f}x | crossover at "
+          f"L = {res['crossover_tokens' + key]:,.0f} tokens (saved tensors only)")
 with open(args.out, "w") as f:
     json.dump(res, f, indent=1)
 print(f"wrote {args.out}")
