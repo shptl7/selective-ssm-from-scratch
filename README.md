@@ -1,21 +1,23 @@
 # Interpretable State Space Models for Long-Horizon Sequence Modeling
 
-**Status:** Implementation complete. enwik8 results against a matched Transformer and a haystack ablation of `Δ` are below.
-**Tech Stack:** PyTorch
+[![CI](https://github.com/shptl7/selective-ssm-from-scratch/actions/workflows/ci.yml/badge.svg)](https://github.com/shptl7/selective-ssm-from-scratch/actions/workflows/ci.yml)
 
-## 🚀 Project Overview
+**Status:** Implementation complete. enwik8 results against a matched Transformer and a haystack ablation of `Δ` are below.
+**Tech Stack:** PyTorch, uv
+
+## Overview
 A **Selective State Space Model (Mamba / S6-style)** written from scratch: input-dependent
 `Δ`, `B`, `C`; S4D-real initialization of `A`; a causal depthwise convolution for local
 context; and a **parallel associative scan** so the linear recurrence
 `h_t = Ā h_{t-1} + B̄ x_t` trains without a Python loop over the sequence.
 
-## 🛠️ Technical Implementation
+## Implementation
 1. **Parallel Scan Engine** ([`models/ssm_scan.py`](models/ssm_scan.py)): a chunked scan.
    It runs the plain recurrence inside chunks of 32 steps, with every chunk advancing at once, and
    a Hillis-Steele doubling scan over the chunk boundaries. **`O(L)` total work** at a
    sequential depth of `32 + log₂(L/32)`. The pure doubling scan (`O(log L)` depth,
    `O(L log L)` work) stays as the differentiable reference. Both are verified against a
-   sequential reference in [`test_engine.py`](test_engine.py) (forward and backward, ragged
+   sequential reference in [`tests/test_engine.py`](tests/test_engine.py) (forward and backward, ragged
    lengths included).
 2. **Selective Mechanism** ([`models/selective_ssm.py`](models/selective_ssm.py)):
    `Δ_t` is projected from the input and acts as an input-dependent forget gate.
@@ -23,9 +25,9 @@ context; and a **parallel associative scan** so the linear recurrence
    plots per-token and per-channel `Δ` against the needle position, and reports a
    selectivity ratio. See [What the gate learned](#what-the-gate-learned).
 
-## 📊 Results
+## Results
 
-> **⚠️ Early results here were invalid.**
+> **Early results here were invalid.**
 > The first README said the Transformer baseline runs out of memory at 16k tokens. That
 > claim, and the early needle-recall and inference-speed numbers, came from code with
 > three bugs that invalidated them, all now fixed:
@@ -42,8 +44,9 @@ context; and a **parallel associative scan** so the linear recurrence
 > It now warms up before timing, synchronizes on both sides of the measurement, and
 > writes raw numbers to CSV alongside the plot.
 
-Measured on a Tesla T4, `d_model=128`, 2 layers, batch 1, forward+backward
-(`experiments/benchmark.py`, raw numbers in `benchmark_results.csv`):
+Measured on a Tesla T4, `d_model=128`, 2 layers, batch 1, forward+backward. These SSM times
+use the doubling scan: the chunked scan below came later and has not been re-measured on a
+T4.
 
 | Seq len | SSM mem | Transformer mem | SSM time | Transformer time |
 | ---: | ---: | ---: | ---: | ---: |
@@ -73,13 +76,16 @@ optimization.
 
 ### enwik8 (byte-level LM)
 
+The logs and JSON behind every number from here on are in [`results/`](results/), and
+[RUNBOOK.md](RUNBOOK.md) has the commands that produced them.
+
 | | |
 | :--- | :--- |
 | Model | 1,888,512 params: `d_model=256`, 4 layers, `d_state=16`, context 1024 |
 | Hardware | 4× L4 via DDP, effective batch 32, no gradient checkpointing |
 | Training | 25,000 steps = 819M tokens (~9 epochs), the full cosine schedule, in ~10.6 h over three resumed sessions |
-| **Test BPC** | **1.606** on the full 5 MB test split (1024-byte chunks, each from a zero state) |
-| Validation BPC | 1.605 on the full 5 MB validation split; 1.5905 on the 400 sequences training scores |
+| **Test BPC** | **1.606** on the full 5 MB test split (1024-byte chunks, each from a zero state; [JSON](results/enwik8_eval_ssm.json)) |
+| Validation BPC | 1.605 on the full 5 MB validation split ([JSON](results/enwik8_eval_ssm_val.json)); 1.5905 on the 400 sequences training scores |
 | Peak memory | 6.3 GB/GPU |
 | Throughput | 21.5k tok/s |
 
@@ -89,7 +95,8 @@ learning rate reached zero, and the train-val gap held at ~0.06, so the model is
 its size, not by overfitting. Training longer at this size won't help.
 
 An earlier run on 2× T4 reached 1.7096 validation BPC (800 sequences) in 8,445 steps
-before its time budget ran out.
+before its time budget ran out. The first L4 session's log (steps 0 to 7,000) was not
+kept; the other two are in `results/logs/`.
 
 #### Against a parameter-matched Transformer
 
@@ -117,9 +124,9 @@ the first window sees 512 to 1,023 bytes of context:
 - The Transformer's collapse past 1k comes from positions its encoding never saw, not from
   attention.
 - A Transformer trained from scratch at 8k with the same recipe and the same tokens per step
-  (4 × 8,192) did worse everywhere: 2.07 test BPC at 8k, 2.09 at 1k. Both runs reached ~3.7
-  train BPC by step 500. At step 2,900 the 1k run was at 2.11 and the 8k run still at 3.36,
-  and it finished at 2.09 validation against 1.67. The likely cause is attention dilution:
+  (4 × 8,192) did worse everywhere: 2.07 test BPC at 8k, 2.09 at 1k. By step 500 the two
+  runs were at 3.73 and 3.95 train BPC. At step 2,900 the 1k run was at 2.11 and the 8k run
+  still at 3.36, and it finished at 2.09 validation against 1.67. The likely cause is attention dilution:
   attention starts near-uniform over 8× as many positions, so the signal to attend to recent
   bytes is weaker. A context-length warmup is the usual fix. This is a recipe failure, not a
   capacity result, so it isn't in the table.
@@ -130,14 +137,17 @@ The validation split ranks the isolated-chunk scores the other way: SSM 1.605, T
 1.629. The SSM scores the same on both splits (1.84 on the first 64 bytes, 1.58 past byte
 640). The Transformer's cold start is the same too (1.97), but past byte 640 it gets 1.57 on
 validation against 1.53 on test, which isn't enough to pay for the cold start. With sliding
-windows the Transformer gets 1.577 on validation. That's still ahead of the SSM, but by
-~0.006 rather than 0.05: the SSM scores 1.583 past byte 640, and its long-context
-validation score wasn't measured.
+windows the Transformer gets 1.577 on validation
+([JSON](results/enwik8_eval_transformer_val_sliding.json), measured on CPU). That's still
+ahead of the SSM, but by ~0.006 rather than 0.05: the SSM scores 1.583 past byte 640, and
+its long-context validation score wasn't measured.
 `train_enwiki.py`'s "best val" exaggerates this further. It scores only the first 400
 validation chunks (410 KB), where the SSM gets 1.5905 and the Transformer 1.668.
 
 **Recurrent decoding is flat.** On one L4, `step()` costs 2.8 ms/token at every position from
-1k to 64k, while one forward over the whole prefix costs 77 ms at 1k and 8.1 s at 64k.
+1k to 64k, while one forward over the whole prefix costs 77 ms at 1k and 8.1 s at 64k with
+the doubling scan, and 13 ms and 1.0 s with the chunked scan
+([JSON](results/enwik8_eval_ssm_chunked.json)).
 
 **Where Δ opens in real text.** Mean `Δ` by input byte, relative to each layer's mean: newline
 1.07-1.43× in all four layers and `[` 1.06-1.17×, against 0.69-0.85× for `]` and `|`. A large `Δ`
@@ -161,7 +171,8 @@ compute. And the scan is bandwidth-bound on `(B, L, d_inner·d_state)` tensors, 
 | :--- | :--- |
 | Inference speed / token | `generate.py` reports ms/token for both modes |
 
-**Verified so far** (`test_e2e.py`, Tesla T4, full log reproducible via `run_all_tests.py`):
+**Verified so far** ([`tests/test_e2e.py`](tests/test_e2e.py) and [`diagnostics/`](diagnostics/),
+on a Tesla T4):
 
 | Check | Result |
 | :--- | :--- |
@@ -191,8 +202,9 @@ L=128, 2000 steps:  100:3.352   500:3.323   1000:3.313   1500:0.002   2000:0.001
 Every earlier run sampled inside the plateau and read it as failure. The plateau lengthens
 with sequence length, so a budget tuned at `L=32` looks like total failure at 128 or 1024.
 
-Ruled out by bisection first (`diagnose_control.py`, one variable at a time from a
-known-good config): **not** seed luck (100% at seeds 0/1/2), **not** `vocab_size` (32→64
+Ruled out by bisection first
+([`diagnostics/diagnose_control.py`](diagnostics/diagnose_control.py), one variable at a
+time from a known-good config): **not** seed luck (100% at seeds 0/1/2), **not** `vocab_size` (32→64
 still 100%), **not** `batch_size` (32→16 still 100%), and **not** the `Δ` init horizon:
 raising `dt_min` coverage from 0%→27% of channels at `L=1024` changed accuracy by exactly
 nothing.
@@ -211,13 +223,14 @@ compare), advancing a stage as soon as its loss drops below a threshold.
 
 ### What the gate learned
 
-![Interpretability Heatmap](interpretability_plot.png)
+![Δ per token (top) and per channel (bottom) over a haystack sequence, seed 0, layer 0](assets/interpretability_plot.png)
 
 **An input-dependent `Δ` is what lets recall extrapolate.** Sixteen models were trained with
 the length curriculum to 1,024 on 4× L4. Eight used `Δ` as usual and eight used
 `train.py --fixed_dt`, which zeroes and freezes `dt_proj.weight`. That makes `Δ` a learned
 per-channel constant, while `B` and `C` stay input-dependent. Held-out recall over 256
-needles per length:
+needles per length (per-model JSON and training logs in [`results/`](results/); the probe
+script that measured recall at 4k and 16k is not in the repo):
 
 | | 1,024 (trained) | 4,096 | 16,384 |
 | :--- | ---: | ---: | ---: |
@@ -235,7 +248,8 @@ at every distance up to 4k.
 (seeds 0, 2 and 5), a few channels in one layer hold `Δ ≈ 0` on filler tokens. That gives
 them memory horizons of 34k to 290M tokens, so their state is effectively frozen. The same
 channels spike 13× to 10⁶× at the key. That's at most 5 of 128 channels, in layer 0 for
-seeds 0 and 5 and in layer 1 for seed 2.
+seeds 0 and 5 and in layer 1 for seed 2. These per-channel numbers come from an analysis
+of the saved checkpoints whose code and output are not in the repo.
 
 This is the selective-copy mechanism as designed. A large `Δ` shrinks `bar_A = exp(Δ·A)`
 (flushing the state) and grows `bar_B = Δ·B` (writing this input). A near-zero `Δ` makes
@@ -243,14 +257,15 @@ This is the selective-copy mechanism as designed. A large `Δ` shrinks `bar_A = 
 
 Averaged over channels, which is what `visualize.py`'s selectivity ratio does, the spike is
 ~1× in 5 of 8 seeds. The channel mean hides the mechanism, so read the per-channel heatmap,
-not the average. The plot above is one earlier model, and its stripe across most channels
-does not hold across seeds.
+not the average. The plot above is the seed-0 input-dependent model, layer 0, at `L=128`
+(`interpretability/visualize.py --seed 0`): its channel-mean `Δ` is 12.8× the median at the
+key. That stripe across many channels at once does not hold across seeds.
 
 For contrast, the same plot from an untrained model is flat at `Δ = 0.0202 ± 0.0002` with
 no structure, which is exactly what the first version of this figure showed,
 since `load_state_dict` was commented out.
 
-This is a **regression-tested property**: `test_e2e.py::test_e2e_delta_holds_memory_on_filler`.
+This is a **regression-tested property**: `tests/test_e2e.py::test_e2e_delta_holds_memory_on_filler`.
 It starts `Δ` in [0.1, 1], so at first every channel forgets within ~10 tokens of a 32-token
 sequence. It trains until the task is solved, then asserts two things: some channel holds its
 state on filler for over 1,000 tokens, and recall holds at 4× the training length. Fixed `Δ`
@@ -266,8 +281,8 @@ median. That isn't what the model needs, and whether it passed depended on the s
 | :--- | :--- | :--- |
 | Scan sequential depth | `32 + log₂(L/32)` (chunked) | `O(L)`, but fused |
 | Scan total work | `O(L)` (chunked) | `O(L)` |
-| Training activation memory | `O(L)` ✅ | `O(L)` |
-| Autoregressive inference | `O(1)` per token ✅ | `O(1)` per token |
+| Training activation memory | `O(L)` | `O(L)` |
+| Autoregressive inference | `O(1)` per token | `O(1)` per token |
 
 **Recurrent inference is implemented.** `SelectiveSSM.step(u_t, h, conv_state)` and
 `SSMNet.step(token, caches)` advance one timestep at constant cost, carrying the SSM state
@@ -277,7 +292,7 @@ is ~19 KB/layer at `d_inner=256, d_state=16` regardless of position.
 This also serves as an **independent correctness oracle**: `forward()` and `step()` share
 the projections but not the temporal machinery, so their agreement checks the
 discretization, the causal conv indexing, and the scan against each other.
-[`test_step.py`](test_step.py) asserts equivalence to `<1e-9` in float64.
+[`tests/test_step.py`](tests/test_step.py) asserts equivalence to `<1e-9` in float64.
 
 **Training memory is now `O(L)`.** Differentiating through the doubling loop kept
 `4·log₂L` intermediate tensors of shape `(B, L, d_inner·d_state)` alive, measured at 24 /
@@ -297,7 +312,7 @@ at `L=16384`, for the cost of one extra scan in backward. Same recompute-instead
 trade the reference Mamba CUDA kernel makes.
 
 `parallel_scan(..., recompute=False)` keeps the naive path available as a reference.
-[`test_engine.py`](test_engine.py) runs `torch.autograd.gradcheck` against a numerical
+[`tests/test_engine.py`](tests/test_engine.py) runs `torch.autograd.gradcheck` against a numerical
 Jacobian in float64, asserts the recompute and naive paths give identical gradients
 (agreement to 4e-15), and measures the saved-tensor counts above directly.
 
@@ -309,49 +324,65 @@ runs the plain recurrence, with all chunks advancing together. It doubles only o
 it. On CPU at the enwik8 config (`L=1024`), the scan alone is ~14× faster and a full
 forward + backward is 2.7-2.9× faster. Gradients match the doubling scan to 1e-6 relative,
 and the saved-tensor count is still 2. On one L4, a full training step at that config
-(batch 8) drops from 1,484 ms to 346 ms (4.3×) and peak memory from 6.25 to 5.50 GB. At
-`L=8192`, batch 1, the step is 5.2× faster. Test BPC is unchanged (1.605954 against
+(batch 8) drops from 1,484 ms to 346 ms (4.3×) and peak memory from 6.25 to 5.50 GB, and at
+`L=8192`, batch 1, the step is 5.2× faster ([JSON](results/scan_speed.json)). Test BPC is unchanged (1.605954 against
 1.605958). The 21.5k tok/s above predates this. The step times suggest ~90k tok/s, about 9×
 short of the Transformer, but no training run has measured it.
 
 What's left against reference Mamba is the constant factor. This still materializes
 `bar_A`, `scan_x` and `h` at `(B, L, d_inner·d_state)`, which a fused kernel never writes out.
 
-## 💻 Usage
+## Usage
+
+Everything runs through [uv](https://docs.astral.sh/uv/). The tests need no GPU.
 
 ```bash
-# Tests (no GPU needed) - run everything with one command:
-python run_all_tests.py
-QUICK=1 python run_all_tests.py   # skip the slow convergence tests
+uv sync
+uv run pytest                    # all 43 tests, a few minutes on CPU
+uv run pytest -m "not slow"      # skip the three convergence tests
+uv run ruff check .
 
-# ...or individually:
-python test_engine.py        # scan correctness, gradcheck, O(L) memory
-python test_layer.py         # layer shapes / gradients
-python test_step.py          # forward() vs step() equivalence (correctness oracle)
-python test_regressions.py   # regression tests for the bugs listed above
-python test_e2e.py           # does the assembled system actually learn
+# 1. Needle in a haystack, with the length curriculum (saves best_haystack_model.pth)
+uv run python train.py
+uv run python train.py --fixed_dt          # Delta frozen to its bias, for the ablation
 
-# 1. Train on Needle in a Haystack (saves best_haystack_model.pth)
-python train.py
+# 2. Byte-level LM on enwik8 (saves best_enwik8_model.pth and train_state.pth)
+uv run python train_enwiki.py                                         # 1 GPU
+uv run torchrun --nproc_per_node=4 train_enwiki.py                    # 4 GPUs (DDP)
+uv run torchrun --nproc_per_node=4 train_enwiki.py --resume train_state.pth
+uv run torchrun --nproc_per_node=4 train_enwiki.py --arch transformer --d_model 192
 
-# 2. Train a byte-level LM on enwik8 (saves best_enwik8_model.pth)
-python train_enwiki.py                                  # 1 GPU
-torchrun --nproc_per_node=2 train_enwiki.py             # 2 GPUs (DDP)
-torchrun --nproc_per_node=2 train_enwiki.py --resume train_state.pth
+# 3. Evaluate: BPC by context length, Delta by byte, decode cost (-> enwik8_eval.json)
+uv run python -m experiments.eval_enwik8 --checkpoint train_state.pth
+uv run python -m experiments.eval_enwik8 --checkpoint tf_train_state.pth --sliding 1024
 
-# 3. Benchmarks -> benchmark_results.png + benchmark_results.csv
-python -m experiments.benchmark
+# 4. Memory and step-time scaling -> benchmark_results.png + .csv
+uv run python -m experiments.benchmark
 
-# 4. Interpretability plot (requires a trained checkpoint)
-python -m interpretability.visualize --checkpoint best_haystack_model.pth
+# 5. The Delta plot (needs a trained checkpoint)
+uv run python -m interpretability.visualize --checkpoint best_haystack_model.pth
 
-# 5. Sample from the enwik8 model (recurrent O(1) decoding by default)
-python generate.py --checkpoint best_enwik8_model.pth
-
-# Compare per-token cost against re-feeding the whole prefix
-python generate.py --mode refeed --tokens 500
-python generate.py --mode recurrent --tokens 500
+# 6. Sample from the enwik8 model (recurrent O(1) decoding by default)
+uv run python generate.py --checkpoint best_enwik8_model.pth
+uv run python generate.py --mode refeed --tokens 500    # re-feed the prefix, for comparison
 ```
+
+[RUNBOOK.md](RUNBOOK.md) covers multi-GPU runs: the exact flags behind the reported numbers,
+resuming, and troubleshooting.
+
+## Layout
+
+| Path | What it is |
+| :--- | :--- |
+| `models/` | The scan (`ssm_scan.py`), the S6 layer, the network, the Transformer baseline, checkpoint loading |
+| `tasks/` | The haystack task and enwik8 |
+| `train.py`, `train_enwiki.py`, `generate.py` | Training and sampling |
+| `experiments/` | The enwik8 evaluation and the scaling benchmark |
+| `interpretability/` | The `Δ` plot |
+| `diagnostics/` | The scripts behind the retrieval-cliff diagnosis |
+| `tests/` | Scan, layer, recurrence, regression and end-to-end tests |
+| `results/` | Logs and JSON from the L4 runs |
+| `notebooks/` | The runner for the 4× L4 sessions |
 
 > **Note on checkpoints:** none are included. Scripts recover their config from the
 > checkpoint's own tensor shapes ([`models/checkpoint.py`](models/checkpoint.py)) and fail
