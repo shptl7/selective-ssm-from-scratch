@@ -20,9 +20,9 @@ Speed note. Doubling does O(L log L) work, re-reading the whole (B, L, D) tensor
 log2(L) times, and the scan is bandwidth-bound, so that factor is the cost.
 _SelectiveScan therefore runs _chunked_scan: a plain recurrence inside chunks of
 CHUNK steps (all chunks advance together), doubling only over the L/CHUNK chunk
-end states. O(L) work at depth CHUNK + log2(L/CHUNK). On CPU at L=1024 the scan
-is ~14x faster than doubling and a full enwik8-config training step ~2.7x faster
-(4.3x on an L4).
+end states. O(L) work at depth CHUNK + log2(L/CHUNK). On a laptop CPU at the
+enwik8 config (batch 8, L=1024) the scan is ~10x faster than doubling and a full
+training step ~3x faster (4.3x on an L4); experiments/scan_speed.py measures both.
 _hillis_steele stays as the differentiable reference (recompute=False).
 """
 
@@ -70,8 +70,9 @@ def _hillis_steele(a, x):
     return x_curr
 
 
-# 16-64 are within ~1.4x of each other on CPU. On an L4 at the enwik8 config,
-# 64 is 3% faster than 32 and 16 is 13% slower.
+# On CPU, 16-64 are within ~1.5x of each other for the scan alone and ~1.1x for a
+# full training step. On an L4 at the enwik8 config, 64 is 3% faster than 32 and
+# 16 is 13% slower.
 CHUNK = 32
 
 

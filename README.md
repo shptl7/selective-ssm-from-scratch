@@ -324,13 +324,15 @@ Jacobian in float64, asserts the recompute and naive paths give identical gradie
 factor was the cost. `_SelectiveScan` now runs `_chunked_scan`. Inside chunks of 32 steps it
 runs the plain recurrence, with all chunks advancing together. It doubles only over the
 `L/32` chunk end states, then makes one pass to carry each chunk's incoming state through
-it. On CPU at the enwik8 config (`L=1024`), the scan alone is ~14× faster and a full
-forward + backward is 2.7-2.9× faster. Gradients match the doubling scan to 1e-6 relative,
-and the saved-tensor count is still 2. On one L4, a full training step at that config
-(batch 8) drops from 1,484 ms to 346 ms (4.3×) and peak memory from 6.25 to 5.50 GB, and at
-`L=8192`, batch 1, the step is 5.2× faster ([JSON](results/scan_speed.json)). Test BPC is unchanged (1.605954 against
-1.605958). The 21.5k tok/s above predates this. The step times suggest ~90k tok/s, about 9×
-short of the Transformer, but no training run has measured it.
+it. On a laptop CPU (an i7-12700H) at the enwik8 config, batch 8 at `L=1024`, the scan alone
+is 10× faster with the default 32-step chunks and a full forward + backward 3.1× faster
+([JSON](results/scan_speed_cpu.json), from [`experiments/scan_speed.py`](experiments/scan_speed.py)).
+Gradients match the doubling scan to 1e-6 relative, and the saved-tensor count is still 2.
+On one L4, a full training step at that config (batch 8) drops from 1,484 ms to 346 ms (4.3×)
+and peak memory from 6.25 to 5.50 GB, and at `L=8192`, batch 1, the step is 5.2× faster
+([JSON](results/scan_speed.json)). Test BPC is unchanged (1.605954 against 1.605958). The
+21.5k tok/s above predates this. The step times suggest ~90k tok/s, about 9× short of the
+Transformer, but no training run has measured it.
 
 What's left against reference Mamba is the constant factor. This still materializes
 `bar_A`, `scan_x` and `h` at `(B, L, d_inner·d_state)`, which a fused kernel never writes out.
@@ -362,6 +364,7 @@ uv run python -m experiments.eval_enwik8 --checkpoint tf_train_state.pth --slidi
 
 # 4. Memory and step-time scaling -> benchmark_results.png + .csv
 uv run python -m experiments.benchmark
+uv run python -m experiments.scan_speed    # doubling against chunked scan, at the enwik8 config
 
 # 5. The Delta plot (needs a trained checkpoint)
 uv run python -m interpretability.visualize --checkpoint best_haystack_model.pth
@@ -381,7 +384,7 @@ resuming, and troubleshooting.
 | `models/` | The scan (`ssm_scan.py`), the S6 layer, the network, the Transformer baseline, checkpoint loading |
 | `tasks/` | The haystack task and enwik8 |
 | `train.py`, `train_enwiki.py`, `generate.py` | Training and sampling |
-| `experiments/` | The enwik8 evaluation and the scaling benchmark |
+| `experiments/` | The enwik8 evaluation, and the scaling and scan-speed benchmarks |
 | `interpretability/` | The `Δ` plot |
 | `diagnostics/` | The retrieval-cliff diagnosis, and the Delta-memory sweep over seeds |
 | `tests/` | Scan, layer, recurrence, regression and end-to-end tests |

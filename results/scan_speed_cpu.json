@@ -1,0 +1,36 @@
+{
+ "device": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+ "torch": "2.15.0+cpu",
+ "threads": 14,
+ "steps": 3,
+ "shapes": {
+  "8x1024": {
+   "scan_doubling_ms": 1250.0514000033338,
+   "scan_chunk16_ms": 154.86116668519875,
+   "scan_chunk32_ms": 121.48520001210272,
+   "scan_chunk64_ms": 99.80409999843687,
+   "step_doubling": {
+    "ms": 16487.063166646596,
+    "peak_gb": null
+   },
+   "step_chunk16": {
+    "ms": 5890.896566677839,
+    "peak_gb": null,
+    "max_rel_grad_diff": 1.0218142278972664e-06,
+    "speedup": 2.798735808723331
+   },
+   "step_chunk32": {
+    "ms": 5281.916466658004,
+    "peak_gb": null,
+    "max_rel_grad_diff": 1.1239956165809417e-06,
+    "speedup": 3.1214168703198673
+   },
+   "step_chunk64": {
+    "ms": 5769.990966655314,
+    "peak_gb": null,
+    "max_rel_grad_diff": 1.0218142278972664e-06,
+    "speedup": 2.8573811054341456
+   }
+  }
+ }
+}

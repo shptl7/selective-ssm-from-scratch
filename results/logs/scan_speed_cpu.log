@@ -1,0 +1,10 @@
+### uv run python -m experiments.scan_speed --shapes 8x1024 --out results/scan_speed_cpu.json
+batch 8 x seq 1024
+  scan alone      CHUNK=16    8.1x faster (1250 -> 155 ms)
+  scan alone      CHUNK=32   10.3x faster (1250 -> 121 ms)
+  scan alone      CHUNK=64   12.5x faster (1250 -> 100 ms)
+  training step   CHUNK=16   2.80x faster (16487 -> 5891 ms) | max relative grad diff 1.0e-06
+  training step   CHUNK=32   3.12x faster (16487 -> 5282 ms) | max relative grad diff 1.1e-06
+  training step   CHUNK=64   2.86x faster (16487 -> 5770 ms) | max relative grad diff 1.0e-06
+wrote results/scan_speed_cpu.json
+### exit 0
