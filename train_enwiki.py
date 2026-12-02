@@ -130,7 +130,7 @@ log(f"   {args.arch}: d_model={args.d_model} n_layers={args.n_layers} "
 if args.seq_warmup_steps:
     log(f"   context-length warmup: {args.seq_warmup_start} -> {args.seq_len} over "
         f"{args.seq_warmup_steps} steps")
-if args.arch == "ssm":
+if args.arch == "ssm" and args.scan != "triton":  # the Triton kernels never build one
     log(f"   scan channels = {chan:,} -> one intermediate is {per_tensor_gb*1024:.0f} MB")
 log(f"   grad_checkpoint={args.grad_checkpoint} | budget {args.time_budget/3600:.1f}h")
 
