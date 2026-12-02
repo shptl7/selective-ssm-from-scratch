@@ -46,7 +46,9 @@ GPU (32 effective), lr 4e-4 with 500 warmup steps and cosine decay to zero at
 
 `--scan` (default `fused`) changes how each layer computes the recurrence, not what it
 computes. The reported run predates it and materialized `bar_A` and `h`, which
-`--scan chunked` still does. `--scan triton` runs the Triton kernels.
+`--scan chunked` still does. `--scan triton` runs the Triton kernels, which are the one to
+use on a GPU: 744k tok/s on 4× L4 against 107k for `fused`
+([`results/throughput.json`](results/throughput.json)).
 
 `--no_grad_checkpoint` because a 24 GB card holds the activations (peak 6.3 GB per GPU)
 and checkpointing recomputes every block in backward. Checkpointing is on by default,
@@ -135,5 +137,6 @@ Transformer on all four, with a wall-clock budget and resume across sessions.
 | 4× L4, `d_state=16`, batch 8/GPU, no checkpointing | 32,768 | 1.5 | 21.5k |
 
 The L4 row predates the chunked scan. On one L4 a training step at that config dropped
-from 1,484 ms to 346 ms ([`results/scan_speed.json`](results/scan_speed.json)), but no
-full run has been timed since.
+from 1,484 ms to 346 ms ([`results/scan_speed.json`](results/scan_speed.json)). Training at
+that config now runs at 93.9k tok/s with `--scan chunked`, 107k with `fused` and 744k with
+`triton` ([`results/throughput.json`](results/throughput.json)).

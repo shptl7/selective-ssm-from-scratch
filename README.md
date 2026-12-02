@@ -143,8 +143,9 @@ the first window sees 512 to 1,023 bytes of context:
   attention starts near-uniform over 8× as many positions, so the signal to attend to recent
   bytes is weaker. A context-length warmup is the usual fix. This is a recipe failure, not a
   capacity result, so it isn't in the table.
-- The 38× training-speed gap is this repo's pure-PyTorch scan, not the architecture. See
-  the chunked scan under [Honest complexity accounting](#honest-complexity-accounting).
+- The 38× training-speed gap was this repo's pure-PyTorch scan, not the architecture. With
+  the Triton kernels the SSM trains at 0.86× the Transformer's speed; see
+  [Honest complexity accounting](#honest-complexity-accounting).
 
 The validation split ranks the isolated-chunk scores the other way: SSM 1.605, Transformer
 1.629. The SSM scores about the same on both splits: 1.84 on the first 64 bytes, 1.58 past
@@ -178,7 +179,9 @@ the state through link and table internals. That's an interpretation; it hasn't 
 Two independent ~2× wins. DDP scales near-linearly here because the model is tiny (~8 MB
 of gradients) while activations are huge, so the all-reduce is negligible against 4.7 s of
 compute. And the scan is bandwidth-bound on `(B, L, d_inner·d_state)` tensors, so halving
-`d_state` to the reference Mamba value of 16 halves the traffic.
+`d_state` to the reference Mamba value of 16 halves the traffic. The scan was the rest of
+the cost: the same L4 config now trains at 744k tok/s with the Triton kernels (see
+[Honest complexity accounting](#honest-complexity-accounting)).
 
 | Metric | Status |
 | :--- | :--- |
@@ -359,8 +362,8 @@ Gradients match the doubling scan to 1e-6 relative, and the saved-tensor count i
 On one L4, a full training step at that config (batch 8) drops from 1,484 ms to 346 ms (4.3×)
 and peak memory from 6.25 to 5.50 GB, and at `L=8192`, batch 1, the step is 5.2× faster
 ([JSON](results/scan_speed.json)). Test BPC is unchanged (1.605954 against 1.605958). The
-21.5k tok/s above predates this. The step times suggest ~90k tok/s, about 9× short of the
-Transformer, but no training run has measured it.
+21.5k tok/s above predates this. Training at that config on 4× L4 now runs at 93.9k tok/s
+([JSON](results/throughput.json)), 9× short of the Transformer.
 
 **The fused scan keeps nothing scan-sized between the passes.** `_SelectiveScan` still
 needed `bar_A` and `scan_x` materialized, so autograd kept three `(B, L, d_inner·d_state)`
@@ -388,9 +391,20 @@ kernels. One program per batch row and block of 16 channels walks the sequence w
 block's state in registers, writing only `y` and the state every 32 steps, and backward
 replays each 32-step chunk from its saved state. It matches the PyTorch op to within 1e-5
 relative, forward and all five gradients ([`tests/test_triton.py`](tests/test_triton.py), which
-runs the kernels on CPU through Triton's interpreter). It walks the sequence one step at a time per
-block, so whether it beats the chunked scan depends on the GPU, and it has not been timed
-on one yet.
+runs on the L4s and, through Triton's interpreter, on CPU). Training the enwik8 SSM on 4× L4
+at batch 8 per GPU, over steps 100 to 200 ([JSON](results/throughput.json)):
+
+| Scan | tok/s | Peak memory per GPU |
+| :--- | ---: | ---: |
+| chunked | 93.9k | 5.5 GB |
+| fused | 107k | 2.6 GB |
+| fused, `torch.compile` | 110k | 2.5 GB |
+| Triton | **744k** | **0.9 GB** |
+
+That's 7.9× the chunked scan, and 0.86× the parameter-matched Transformer, which trains at
+865k tok/s between steps 500 and 1,000 of its own [log](results/logs/transformer.log), before
+its first evaluation. The kernel walks the sequence one step at a time, so all of its
+parallelism comes from batch rows and channel blocks.
 
 ## Usage
 

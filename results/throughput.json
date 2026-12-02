@@ -1,0 +1,26 @@
+{
+ "chunked": {
+  "tok_s": 93907.81758957655,
+  "peak_gb": 5.5,
+  "gpus": 4,
+  "exit": 0
+ },
+ "fused": {
+  "tok_s": 106709.3690248566,
+  "peak_gb": 2.6,
+  "gpus": 4,
+  "exit": 0
+ },
+ "fused_compile": {
+  "tok_s": 110450.20920502089,
+  "peak_gb": 2.5,
+  "gpus": 4,
+  "exit": 0
+ },
+ "triton": {
+  "tok_s": 744007.8706800443,
+  "peak_gb": 0.9,
+  "gpus": 4,
+  "exit": 0
+ }
+}
