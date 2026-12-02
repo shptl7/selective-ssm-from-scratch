@@ -119,15 +119,18 @@ and each model's peak rate was then swept, one 25,000-step run per L4 at batch 3
 Test BPC from [`experiments/eval_enwik8.py`](experiments/eval_enwik8.py), each chunk from a
 zero state. A row scores the same bytes at every context length: the test split cut to a
 whole number of its longest chunk, 4,997,120 bytes, or 4,999,168 for rows scored at 1k only.
-The last column slides a 1,024-byte window with stride 512 and scores each window's second
-half, so every byte past the first window sees 512 to 1,023 bytes of context:
+The last column slides a window as long as the training context, with stride half of it, and
+scores each window's second half, so at 1k every byte past the first window sees 512 to 1,023
+bytes of context:
 
-| Model | Peak LR | 1k | 2k | 4k | 8k | 1k sliding |
+| Model | Peak LR | 1k | 2k | 4k | 8k | Sliding |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | SSM, trained at 1k | 4e-4 | 1.606 | 1.595 | 1.590 | 1.588 | |
 | Transformer, trained at 1k | 4e-4 | 1.592 | 3.75 | 4.90 | 5.51 | 1.535 |
-| SSM, trained at 1k | 1.28e-2 | 1.436 | 1.416 | 1.406 | **1.401** | |
-| Transformer, trained at 1k | 3.2e-3 | **1.398** | | | | **1.339** |
+| SSM, trained at 1k | 1.28e-2 | 1.436 | 1.416 | 1.406 | 1.401 | |
+| Transformer, trained at 1k | 3.2e-3 | **1.398** | | | | 1.339 |
+| SSM, trained at 8k with warmup | 6.4e-3 | 1.472 | 1.447 | 1.434 | 1.427 | |
+| Transformer, trained at 8k with warmup | 3.2e-3 | 1.457 | **1.408** | **1.375** | **1.354** | **1.332** |
 
 Validation BPC over the full split at 1k context, for each peak rate. In parentheses, a
 second run at the same rate. The SSM's 4e-4 is its original 4-GPU run, and every other entry
@@ -160,13 +163,23 @@ is one run on one L4 ([SSM](results/ssm_lr_sweep.json), [Transformer](results/tf
   often. Holding up past 1k and flat-cost decoding (below) are its advantages here, not BPC.
 - The Transformer's collapse past 1k comes from positions its encoding never saw, not from
   attention.
-- A Transformer trained from scratch at 8k with the same recipe and the same tokens per step
-  (4 × 8,192) did worse everywhere: 2.07 test BPC at 8k, 2.09 at 1k. By step 500 the two
-  runs were at 3.73 and 3.95 train BPC. At step 2,900 the 1k run was at 2.11 and the 8k run
-  still at 3.36, and it finished at 2.09 validation against 1.67. The likely cause is attention dilution:
-  attention starts near-uniform over 8× as many positions, so the signal to attend to recent
-  bytes is weaker. A context-length warmup is the usual fix. This is a recipe failure, not a
-  capacity result, so it isn't in the table.
+- Trained from scratch at 8k with the same recipe, lr 4e-4 and the same tokens per step
+  (4 × 8,192), the Transformer did worse everywhere: 2.07 test BPC at 8k, 2.09 at 1k
+  ([JSON](results/enwik8_eval_transformer_8k.json)). By step 500 the 1k and 8k runs were at
+  3.73 and 3.95 train BPC, and at step 2,900 at 2.11 and 3.36. The likely cause is attention
+  dilution: attention starts near-uniform over 8× as many positions, so the signal to attend
+  to recent bytes is weaker. The 8k rows add a context-length warmup
+  (`--seq_warmup_steps 5000`: 1k, then 2k, then 4k rows for the first 5,000 steps) and use
+  each model's best 1k rate at the time they ran. For the Transformer the two came together,
+  so their shares of the fix aren't separated.
+- The 8k Transformer is the best model here: 1.332 with 8k sliding windows, 0.007 ahead of
+  the 1k Transformer's sliding score, against the 0.001 its rerun moved.
+- The 8k SSM is worse than the 1k-trained SSM at every context length and in every span of
+  positions: 1.427 at 8k, against 1.407 for the 1k-trained SSM at the same rate
+  ([JSON](results/enwik8_eval_ssm_lr0.0064.json)) and 1.419 for its rerun. At 1.28e-2 it was
+  worse still: 1.473 on test at 8k, and 1.475 on validation against 1.438 at 6.4e-3
+  ([JSON](results/enwik8_eval_ssm_8k_warmup_lr0.0128.json)). Neither 8k model was tuned at
+  8k, and the SSM did better at the lower of its two rates, so its best 8k rate may be lower.
 - At 4e-4 the SSM took 10.6 h to train on 4× L4, at 21.5k tok/s, and the Transformer 0.28 h
   at 828k. That 38× gap was this repo's pure-PyTorch scan, not the architecture. With the
   Triton kernels the SSM trains at 0.86× the Transformer's speed; see

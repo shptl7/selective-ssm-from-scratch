@@ -1,0 +1,584 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+DDP on 4 GPUs: cuda:0
+   cuda:0 = NVIDIA L4
+   cuda:1 = NVIDIA L4
+   cuda:2 = NVIDIA L4
+   cuda:3 = NVIDIA L4
+   context 8192 | batch 1/GPU = 4 effective | lr 3.20e-03
+   transformer: d_model=192 n_layers=4 n_head=4
+   context-length warmup: 1024 -> 8192 over 5000 steps
+   grad_checkpoint=False | budget 2.1h
+Loaded train set: 90000000 tokens
+Loaded val set: 5000000 tokens
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank0]:[W1201 23:13:33.493524333 ProcessGroupNCCL.cpp:5188] Guessing device ID based on global rank. This can cause a hang if rank to GPU mapping is heterogeneous. You can specify device_id in init_process_group()
+Model Parameters: 1,878,400
+Weight decay on 53 tensors, excluded from 0
+
+Training...
+
+   step 0: training on 1024-token rows
+   step 50      loss 4.4370 | BPC 6.4013 | lr 3.20e-04 | 718.3k tok/s | peak 0.5 GB | eta 0.3h
+   step 100     loss 3.1046 | BPC 4.4790 | lr 6.40e-04 | 785.2k tok/s | peak 0.5 GB | eta 0.3h
+   step 150     loss 2.7603 | BPC 3.9823 | lr 9.60e-04 | 809.8k tok/s | peak 0.5 GB | eta 0.3h
+   step 200     loss 2.6741 | BPC 3.8579 | lr 1.28e-03 | 822.4k tok/s | peak 0.5 GB | eta 0.3h
+   step 250     loss 2.6555 | BPC 3.8311 | lr 1.60e-03 | 830.0k tok/s | peak 0.5 GB | eta 0.3h
+   step 300     loss 2.5890 | BPC 3.7352 | lr 1.92e-03 | 829.0k tok/s | peak 0.5 GB | eta 0.3h
+   step 350     loss 2.6173 | BPC 3.7760 | lr 2.24e-03 | 833.3k tok/s | peak 0.5 GB | eta 0.3h
+   step 400     loss 2.4824 | BPC 3.5813 | lr 2.56e-03 | 836.7k tok/s | peak 0.5 GB | eta 0.3h
+   step 450     loss 2.4722 | BPC 3.5666 | lr 2.88e-03 | 839.4k tok/s | peak 0.5 GB | eta 0.3h
+   step 500     loss 2.3828 | BPC 3.4377 | lr 3.20e-03 | 841.3k tok/s | peak 0.5 GB | eta 0.3h
+   step 550     loss 2.2883 | BPC 3.3013 | lr 3.20e-03 | 839.0k tok/s | peak 0.5 GB | eta 0.3h
+   step 600     loss 2.1143 | BPC 3.0503 | lr 3.20e-03 | 840.7k tok/s | peak 0.5 GB | eta 0.3h
+   step 650     loss 2.0489 | BPC 2.9560 | lr 3.20e-03 | 841.9k tok/s | peak 0.5 GB | eta 0.3h
+   step 700     loss 2.0368 | BPC 2.9385 | lr 3.20e-03 | 843.0k tok/s | peak 0.5 GB | eta 0.3h
+   step 750     loss 1.9240 | BPC 2.7758 | lr 3.20e-03 | 843.9k tok/s | peak 0.5 GB | eta 0.3h
+   step 800     loss 1.8543 | BPC 2.6753 | lr 3.20e-03 | 842.1k tok/s | peak 0.5 GB | eta 0.3h
+   step 850     loss 1.8049 | BPC 2.6040 | lr 3.20e-03 | 842.9k tok/s | peak 0.5 GB | eta 0.3h
+   step 900     loss 1.7501 | BPC 2.5248 | lr 3.20e-03 | 843.6k tok/s | peak 0.5 GB | eta 0.3h
+   step 950     loss 1.6813 | BPC 2.4256 | lr 3.20e-03 | 844.1k tok/s | peak 0.5 GB | eta 0.3h
+   step 1000    loss 1.6058 | BPC 2.3166 | lr 3.20e-03 | 844.8k tok/s | peak 0.5 GB | eta 0.3h
+step 1000 | val loss 3.3845 | val BPC 4.8827  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 4.8827)
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+   step 1050    loss 1.5844 | BPC 2.2858 | lr 3.20e-03 | 682.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 1100    loss 1.5125 | BPC 2.1821 | lr 3.20e-03 | 688.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 1150    loss 1.4817 | BPC 2.1376 | lr 3.19e-03 | 694.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 1200    loss 1.4833 | BPC 2.1400 | lr 3.19e-03 | 700.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 1250    loss 1.4074 | BPC 2.0305 | lr 3.19e-03 | 705.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 1300    loss 1.4372 | BPC 2.0735 | lr 3.19e-03 | 709.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 1350    loss 1.4289 | BPC 2.0614 | lr 3.19e-03 | 714.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 1400    loss 1.4085 | BPC 2.0320 | lr 3.19e-03 | 718.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 1450    loss 1.3589 | BPC 1.9605 | lr 3.19e-03 | 722.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 1500    loss 1.3721 | BPC 1.9795 | lr 3.19e-03 | 726.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 1550    loss 1.3228 | BPC 1.9085 | lr 3.19e-03 | 729.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 1600    loss 1.3477 | BPC 1.9443 | lr 3.18e-03 | 732.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 1650    loss 1.3410 | BPC 1.9347 | lr 3.18e-03 | 735.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 1667: training on 2048-token rows
+   step 1700    loss 1.8378 | BPC 2.6513 | lr 3.18e-03 | 736.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 1750    loss 1.5893 | BPC 2.2928 | lr 3.18e-03 | 735.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 1800    loss 1.3083 | BPC 1.8874 | lr 3.18e-03 | 733.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 1850    loss 1.3090 | BPC 1.8885 | lr 3.18e-03 | 732.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 1900    loss 1.3421 | BPC 1.9363 | lr 3.17e-03 | 731.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 1950    loss 1.3255 | BPC 1.9124 | lr 3.17e-03 | 730.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 2000    loss 1.2899 | BPC 1.8609 | lr 3.17e-03 | 729.8k tok/s | peak 4.6 GB | eta 0.3h
+step 2000 | val loss 2.8209 | val BPC 4.0696  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 4.0696)
+   step 2050    loss 1.2734 | BPC 1.8371 | lr 3.17e-03 | 659.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 2100    loss 1.2502 | BPC 1.8037 | lr 3.17e-03 | 660.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 2150    loss 1.2921 | BPC 1.8641 | lr 3.16e-03 | 661.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 2200    loss 1.2499 | BPC 1.8032 | lr 3.16e-03 | 662.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 2250    loss 1.2307 | BPC 1.7755 | lr 3.16e-03 | 663.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 2300    loss 1.2520 | BPC 1.8063 | lr 3.16e-03 | 663.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 2350    loss 1.2568 | BPC 1.8132 | lr 3.16e-03 | 664.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 2400    loss 1.2228 | BPC 1.7642 | lr 3.15e-03 | 664.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 2450    loss 1.1911 | BPC 1.7184 | lr 3.15e-03 | 665.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 2500    loss 1.2412 | BPC 1.7907 | lr 3.15e-03 | 665.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 2550    loss 1.2083 | BPC 1.7431 | lr 3.15e-03 | 666.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 2600    loss 1.2091 | BPC 1.7444 | lr 3.14e-03 | 666.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 2650    loss 1.1991 | BPC 1.7300 | lr 3.14e-03 | 667.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 2700    loss 1.1951 | BPC 1.7242 | lr 3.14e-03 | 667.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 2750    loss 1.1962 | BPC 1.7258 | lr 3.13e-03 | 667.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 2800    loss 1.1787 | BPC 1.7005 | lr 3.13e-03 | 667.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 2850    loss 1.2212 | BPC 1.7619 | lr 3.13e-03 | 668.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 2900    loss 1.1881 | BPC 1.7140 | lr 3.12e-03 | 668.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 2950    loss 1.2014 | BPC 1.7332 | lr 3.12e-03 | 669.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 3000    loss 1.1812 | BPC 1.7041 | lr 3.12e-03 | 669.6k tok/s | peak 4.6 GB | eta 0.3h
+step 3000 | val loss 2.8425 | val BPC 4.1008
+   step 3050    loss 1.2190 | BPC 1.7586 | lr 3.12e-03 | 629.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 3100    loss 1.1870 | BPC 1.7125 | lr 3.11e-03 | 630.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 3150    loss 1.2006 | BPC 1.7321 | lr 3.11e-03 | 631.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 3200    loss 1.1669 | BPC 1.6835 | lr 3.11e-03 | 632.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 3250    loss 1.1981 | BPC 1.7285 | lr 3.10e-03 | 633.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 3300    loss 1.1666 | BPC 1.6831 | lr 3.10e-03 | 634.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 3334: training on 4096-token rows
+   step 3350    loss 1.4565 | BPC 2.1013 | lr 3.09e-03 | 633.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 3400    loss 1.3744 | BPC 1.9828 | lr 3.09e-03 | 631.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 3450    loss 1.2360 | BPC 1.7832 | lr 3.09e-03 | 628.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 3500    loss 1.1815 | BPC 1.7045 | lr 3.08e-03 | 626.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 3550    loss 1.1901 | BPC 1.7170 | lr 3.08e-03 | 623.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 3600    loss 1.1856 | BPC 1.7104 | lr 3.08e-03 | 621.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 3650    loss 1.1447 | BPC 1.6515 | lr 3.07e-03 | 619.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 3700    loss 1.1555 | BPC 1.6671 | lr 3.07e-03 | 617.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 3750    loss 1.1616 | BPC 1.6758 | lr 3.06e-03 | 615.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 3800    loss 1.1454 | BPC 1.6525 | lr 3.06e-03 | 613.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 3850    loss 1.1836 | BPC 1.7076 | lr 3.05e-03 | 611.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 3900    loss 1.1490 | BPC 1.6576 | lr 3.05e-03 | 610.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 3950    loss 1.1306 | BPC 1.6311 | lr 3.05e-03 | 608.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 4000    loss 1.1285 | BPC 1.6281 | lr 3.04e-03 | 606.8k tok/s | peak 4.6 GB | eta 0.3h
+step 4000 | val loss 2.1739 | val BPC 3.1363  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 3.1363)
+   step 4050    loss 1.1752 | BPC 1.6954 | lr 3.04e-03 | 579.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 4100    loss 1.1343 | BPC 1.6365 | lr 3.03e-03 | 578.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 4150    loss 1.1199 | BPC 1.6157 | lr 3.03e-03 | 577.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 4200    loss 1.1275 | BPC 1.6266 | lr 3.02e-03 | 576.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 4250    loss 1.1450 | BPC 1.6520 | lr 3.02e-03 | 575.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 4300    loss 1.1504 | BPC 1.6597 | lr 3.01e-03 | 574.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 4350    loss 1.1405 | BPC 1.6454 | lr 3.01e-03 | 573.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 4400    loss 1.1480 | BPC 1.6562 | lr 3.00e-03 | 572.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 4450    loss 1.1332 | BPC 1.6349 | lr 3.00e-03 | 571.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 4500    loss 1.1015 | BPC 1.5892 | lr 2.99e-03 | 570.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 4550    loss 1.1495 | BPC 1.6584 | lr 2.99e-03 | 569.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 4600    loss 1.1322 | BPC 1.6335 | lr 2.98e-03 | 568.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 4650    loss 1.1462 | BPC 1.6536 | lr 2.98e-03 | 567.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 4700    loss 1.1355 | BPC 1.6382 | lr 2.97e-03 | 566.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 4750    loss 1.1060 | BPC 1.5956 | lr 2.97e-03 | 565.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 4800    loss 1.1291 | BPC 1.6289 | lr 2.96e-03 | 564.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 4850    loss 1.1301 | BPC 1.6304 | lr 2.96e-03 | 564.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 4900    loss 1.1275 | BPC 1.6266 | lr 2.95e-03 | 563.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 4950    loss 1.0985 | BPC 1.5848 | lr 2.95e-03 | 562.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 5000    loss 1.0971 | BPC 1.5828 | lr 2.94e-03 | 562.0k tok/s | peak 4.6 GB | eta 0.3h
+step 5000 | val loss 2.1421 | val BPC 3.0903  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 3.0903)
+   step 5000: training on 8192-token rows
+   step 5050    loss 1.5552 | BPC 2.2437 | lr 2.94e-03 | 540.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 5100    loss 1.1699 | BPC 1.6878 | lr 2.93e-03 | 536.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 5150    loss 1.1084 | BPC 1.5991 | lr 2.92e-03 | 533.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 5200    loss 1.1094 | BPC 1.6005 | lr 2.92e-03 | 530.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 5250    loss 1.1144 | BPC 1.6077 | lr 2.91e-03 | 527.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 5300    loss 1.1069 | BPC 1.5970 | lr 2.91e-03 | 523.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 5350    loss 1.0990 | BPC 1.5855 | lr 2.90e-03 | 520.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 5400    loss 1.1381 | BPC 1.6419 | lr 2.89e-03 | 517.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 5450    loss 1.0942 | BPC 1.5785 | lr 2.89e-03 | 515.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 5500    loss 1.1058 | BPC 1.5953 | lr 2.88e-03 | 512.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 5550    loss 1.1102 | BPC 1.6017 | lr 2.88e-03 | 509.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 5600    loss 1.0680 | BPC 1.5408 | lr 2.87e-03 | 506.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 5650    loss 1.0935 | BPC 1.5775 | lr 2.86e-03 | 504.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 5700    loss 1.0636 | BPC 1.5344 | lr 2.86e-03 | 502.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 5750    loss 1.0767 | BPC 1.5533 | lr 2.85e-03 | 499.7k tok/s | peak 4.6 GB | eta 0.4h
+   step 5800    loss 1.0714 | BPC 1.5457 | lr 2.84e-03 | 497.3k tok/s | peak 4.6 GB | eta 0.4h
+   step 5850    loss 1.0570 | BPC 1.5250 | lr 2.84e-03 | 495.2k tok/s | peak 4.6 GB | eta 0.4h
+   step 5900    loss 1.1211 | BPC 1.6174 | lr 2.83e-03 | 493.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 5950    loss 1.1213 | BPC 1.6177 | lr 2.82e-03 | 490.9k tok/s | peak 4.6 GB | eta 0.4h
+   step 6000    loss 1.0900 | BPC 1.5725 | lr 2.82e-03 | 488.9k tok/s | peak 4.6 GB | eta 0.4h
+step 6000 | val loss 1.1321 | val BPC 1.6333  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.6333)
+   step 6050    loss 1.0822 | BPC 1.5613 | lr 2.81e-03 | 475.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 6100    loss 1.1082 | BPC 1.5988 | lr 2.80e-03 | 473.7k tok/s | peak 4.6 GB | eta 0.4h
+   step 6150    loss 1.0691 | BPC 1.5424 | lr 2.80e-03 | 472.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 6200    loss 1.0775 | BPC 1.5545 | lr 2.79e-03 | 470.2k tok/s | peak 4.6 GB | eta 0.4h
+   step 6250    loss 1.0880 | BPC 1.5696 | lr 2.78e-03 | 468.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 6300    loss 1.0759 | BPC 1.5522 | lr 2.78e-03 | 466.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 6350    loss 1.1049 | BPC 1.5940 | lr 2.77e-03 | 465.1k tok/s | peak 4.6 GB | eta 0.4h
+   step 6400    loss 1.0640 | BPC 1.5351 | lr 2.76e-03 | 463.6k tok/s | peak 4.6 GB | eta 0.4h
+   step 6450    loss 1.0711 | BPC 1.5452 | lr 2.76e-03 | 462.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 6500    loss 1.0773 | BPC 1.5542 | lr 2.75e-03 | 460.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 6550    loss 1.0977 | BPC 1.5837 | lr 2.74e-03 | 459.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 6600    loss 1.1032 | BPC 1.5916 | lr 2.73e-03 | 457.6k tok/s | peak 4.6 GB | eta 0.4h
+   step 6650    loss 1.0603 | BPC 1.5297 | lr 2.73e-03 | 456.2k tok/s | peak 4.6 GB | eta 0.4h
+   step 6700    loss 1.1300 | BPC 1.6302 | lr 2.72e-03 | 454.9k tok/s | peak 4.6 GB | eta 0.4h
+   step 6750    loss 1.0685 | BPC 1.5415 | lr 2.71e-03 | 453.6k tok/s | peak 4.6 GB | eta 0.4h
+   step 6800    loss 1.0844 | BPC 1.5644 | lr 2.71e-03 | 452.2k tok/s | peak 4.6 GB | eta 0.4h
+   step 6850    loss 1.0788 | BPC 1.5563 | lr 2.70e-03 | 451.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 6900    loss 1.0838 | BPC 1.5636 | lr 2.69e-03 | 449.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 6950    loss 1.0795 | BPC 1.5574 | lr 2.68e-03 | 448.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 7000    loss 1.0704 | BPC 1.5443 | lr 2.68e-03 | 447.3k tok/s | peak 4.6 GB | eta 0.4h
+step 7000 | val loss 1.1120 | val BPC 1.6042  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.6042)
+   step 7050    loss 1.1050 | BPC 1.5942 | lr 2.67e-03 | 438.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 7100    loss 1.0885 | BPC 1.5703 | lr 2.66e-03 | 436.9k tok/s | peak 4.6 GB | eta 0.4h
+   step 7150    loss 1.0616 | BPC 1.5315 | lr 2.65e-03 | 435.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 7200    loss 1.0108 | BPC 1.4583 | lr 2.64e-03 | 434.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 7250    loss 1.0817 | BPC 1.5606 | lr 2.64e-03 | 433.7k tok/s | peak 4.6 GB | eta 0.4h
+   step 7300    loss 1.1071 | BPC 1.5972 | lr 2.63e-03 | 432.6k tok/s | peak 4.6 GB | eta 0.4h
+   step 7350    loss 1.0746 | BPC 1.5503 | lr 2.62e-03 | 431.6k tok/s | peak 4.6 GB | eta 0.4h
+   step 7400    loss 1.0465 | BPC 1.5098 | lr 2.61e-03 | 430.7k tok/s | peak 4.6 GB | eta 0.4h
+   step 7450    loss 1.0756 | BPC 1.5518 | lr 2.61e-03 | 429.7k tok/s | peak 4.6 GB | eta 0.4h
+   step 7500    loss 1.0699 | BPC 1.5435 | lr 2.60e-03 | 428.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 7550    loss 1.0853 | BPC 1.5657 | lr 2.59e-03 | 427.9k tok/s | peak 4.6 GB | eta 0.4h
+   step 7600    loss 1.0925 | BPC 1.5761 | lr 2.58e-03 | 427.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 7650    loss 1.0685 | BPC 1.5415 | lr 2.57e-03 | 426.1k tok/s | peak 4.6 GB | eta 0.4h
+   step 7700    loss 1.0613 | BPC 1.5312 | lr 2.57e-03 | 425.3k tok/s | peak 4.6 GB | eta 0.4h
+   step 7750    loss 1.1002 | BPC 1.5872 | lr 2.56e-03 | 424.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 7800    loss 1.0785 | BPC 1.5560 | lr 2.55e-03 | 423.6k tok/s | peak 4.6 GB | eta 0.4h
+   step 7850    loss 1.0718 | BPC 1.5463 | lr 2.54e-03 | 422.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 7900    loss 1.0416 | BPC 1.5027 | lr 2.53e-03 | 422.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 7950    loss 1.0488 | BPC 1.5131 | lr 2.52e-03 | 421.3k tok/s | peak 4.6 GB | eta 0.4h
+   step 8000    loss 1.0623 | BPC 1.5326 | lr 2.52e-03 | 420.5k tok/s | peak 4.6 GB | eta 0.4h
+step 8000 | val loss 1.0983 | val BPC 1.5845  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.5845)
+   step 8050    loss 1.0363 | BPC 1.4951 | lr 2.51e-03 | 413.3k tok/s | peak 4.6 GB | eta 0.4h
+   step 8100    loss 1.0277 | BPC 1.4826 | lr 2.50e-03 | 412.6k tok/s | peak 4.6 GB | eta 0.4h
+   step 8150    loss 1.0577 | BPC 1.5259 | lr 2.49e-03 | 412.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 8200    loss 1.0728 | BPC 1.5477 | lr 2.48e-03 | 411.3k tok/s | peak 4.6 GB | eta 0.4h
+   step 8250    loss 1.0403 | BPC 1.5009 | lr 2.47e-03 | 410.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 8300    loss 1.0745 | BPC 1.5501 | lr 2.46e-03 | 409.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 8350    loss 1.0749 | BPC 1.5507 | lr 2.46e-03 | 409.1k tok/s | peak 4.6 GB | eta 0.4h
+   step 8400    loss 1.0576 | BPC 1.5258 | lr 2.45e-03 | 408.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 8450    loss 1.0392 | BPC 1.4993 | lr 2.44e-03 | 407.9k tok/s | peak 4.6 GB | eta 0.4h
+   step 8500    loss 1.0470 | BPC 1.5105 | lr 2.43e-03 | 407.3k tok/s | peak 4.6 GB | eta 0.4h
+   step 8550    loss 1.0561 | BPC 1.5237 | lr 2.42e-03 | 406.6k tok/s | peak 4.6 GB | eta 0.4h
+   step 8600    loss 1.0423 | BPC 1.5037 | lr 2.41e-03 | 406.1k tok/s | peak 4.6 GB | eta 0.4h
+   step 8650    loss 1.0578 | BPC 1.5261 | lr 2.40e-03 | 405.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 8700    loss 1.0443 | BPC 1.5065 | lr 2.39e-03 | 404.9k tok/s | peak 4.6 GB | eta 0.4h
+   step 8750    loss 1.0709 | BPC 1.5449 | lr 2.39e-03 | 404.4k tok/s | peak 4.6 GB | eta 0.4h
+   step 8800    loss 1.0312 | BPC 1.4877 | lr 2.38e-03 | 403.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 8850    loss 1.0687 | BPC 1.5418 | lr 2.37e-03 | 403.3k tok/s | peak 4.6 GB | eta 0.4h
+   step 8900    loss 1.0837 | BPC 1.5634 | lr 2.36e-03 | 402.7k tok/s | peak 4.6 GB | eta 0.4h
+   step 8950    loss 1.0217 | BPC 1.4740 | lr 2.35e-03 | 402.2k tok/s | peak 4.6 GB | eta 0.4h
+   step 9000    loss 1.0554 | BPC 1.5227 | lr 2.34e-03 | 401.7k tok/s | peak 4.6 GB | eta 0.4h
+step 9000 | val loss 1.0905 | val BPC 1.5733  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.5733)
+   step 9050    loss 1.0705 | BPC 1.5444 | lr 2.33e-03 | 396.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 9100    loss 1.0577 | BPC 1.5260 | lr 2.32e-03 | 395.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 9150    loss 1.0168 | BPC 1.4669 | lr 2.31e-03 | 395.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 9200    loss 1.0801 | BPC 1.5582 | lr 2.30e-03 | 394.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 9250    loss 1.0345 | BPC 1.4925 | lr 2.29e-03 | 394.1k tok/s | peak 4.6 GB | eta 0.4h
+   step 9300    loss 1.0387 | BPC 1.4985 | lr 2.28e-03 | 393.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 9350    loss 1.0553 | BPC 1.5225 | lr 2.28e-03 | 393.1k tok/s | peak 4.6 GB | eta 0.4h
+   step 9400    loss 1.0453 | BPC 1.5081 | lr 2.27e-03 | 392.7k tok/s | peak 4.6 GB | eta 0.4h
+   step 9450    loss 1.0463 | BPC 1.5095 | lr 2.26e-03 | 392.2k tok/s | peak 4.6 GB | eta 0.4h
+   step 9500    loss 1.0145 | BPC 1.4636 | lr 2.25e-03 | 391.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 9550    loss 1.0704 | BPC 1.5443 | lr 2.24e-03 | 391.3k tok/s | peak 4.6 GB | eta 0.4h
+   step 9600    loss 1.0392 | BPC 1.4992 | lr 2.23e-03 | 390.9k tok/s | peak 4.6 GB | eta 0.4h
+   step 9650    loss 1.0839 | BPC 1.5637 | lr 2.22e-03 | 390.5k tok/s | peak 4.6 GB | eta 0.4h
+   step 9700    loss 1.0366 | BPC 1.4955 | lr 2.21e-03 | 390.2k tok/s | peak 4.6 GB | eta 0.4h
+   step 9750    loss 0.9931 | BPC 1.4327 | lr 2.20e-03 | 389.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 9800    loss 1.0401 | BPC 1.5005 | lr 2.19e-03 | 389.3k tok/s | peak 4.6 GB | eta 0.4h
+   step 9850    loss 1.0247 | BPC 1.4784 | lr 2.18e-03 | 389.0k tok/s | peak 4.6 GB | eta 0.4h
+   step 9900    loss 1.0479 | BPC 1.5118 | lr 2.17e-03 | 388.6k tok/s | peak 4.6 GB | eta 0.4h
+   step 9950    loss 1.0501 | BPC 1.5149 | lr 2.16e-03 | 388.2k tok/s | peak 4.6 GB | eta 0.4h
+   step 10000   loss 1.0152 | BPC 1.4646 | lr 2.15e-03 | 387.8k tok/s | peak 4.6 GB | eta 0.4h
+step 10000 | val loss 1.0742 | val BPC 1.5497  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.5497)
+   step 10050   loss 1.0324 | BPC 1.4894 | lr 2.14e-03 | 383.1k tok/s | peak 4.6 GB | eta 0.4h
+   step 10100   loss 1.0382 | BPC 1.4978 | lr 2.13e-03 | 382.8k tok/s | peak 4.6 GB | eta 0.4h
+   step 10150   loss 1.0300 | BPC 1.4859 | lr 2.12e-03 | 382.4k tok/s | peak 4.6 GB | eta 0.4h
+   step 10200   loss 1.0226 | BPC 1.4753 | lr 2.11e-03 | 382.1k tok/s | peak 4.6 GB | eta 0.4h
+   step 10250   loss 1.0073 | BPC 1.4533 | lr 2.10e-03 | 381.7k tok/s | peak 4.6 GB | eta 0.4h
+   step 10300   loss 1.0013 | BPC 1.4446 | lr 2.09e-03 | 381.4k tok/s | peak 4.6 GB | eta 0.4h
+   step 10350   loss 1.0476 | BPC 1.5114 | lr 2.08e-03 | 381.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 10400   loss 1.0095 | BPC 1.4564 | lr 2.07e-03 | 380.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 10450   loss 1.0061 | BPC 1.4515 | lr 2.07e-03 | 380.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 10500   loss 0.9979 | BPC 1.4397 | lr 2.06e-03 | 380.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 10550   loss 1.0412 | BPC 1.5021 | lr 2.05e-03 | 379.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 10600   loss 1.0451 | BPC 1.5078 | lr 2.04e-03 | 379.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 10650   loss 1.0261 | BPC 1.4804 | lr 2.03e-03 | 379.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 10700   loss 1.0406 | BPC 1.5013 | lr 2.02e-03 | 378.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 10750   loss 1.0671 | BPC 1.5395 | lr 2.01e-03 | 378.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 10800   loss 1.0441 | BPC 1.5063 | lr 2.00e-03 | 378.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 10850   loss 1.0329 | BPC 1.4902 | lr 1.99e-03 | 378.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 10900   loss 1.0089 | BPC 1.4555 | lr 1.98e-03 | 377.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 10950   loss 1.0195 | BPC 1.4708 | lr 1.97e-03 | 377.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 11000   loss 1.0320 | BPC 1.4889 | lr 1.96e-03 | 377.2k tok/s | peak 4.6 GB | eta 0.3h
+step 11000 | val loss 1.0656 | val BPC 1.5374  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.5374)
+   step 11050   loss 1.0186 | BPC 1.4695 | lr 1.95e-03 | 373.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 11100   loss 1.0282 | BPC 1.4833 | lr 1.94e-03 | 372.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 11150   loss 1.0246 | BPC 1.4782 | lr 1.93e-03 | 372.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 11200   loss 1.0417 | BPC 1.5029 | lr 1.92e-03 | 372.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 11250   loss 1.0335 | BPC 1.4910 | lr 1.91e-03 | 372.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 11300   loss 1.0425 | BPC 1.5041 | lr 1.90e-03 | 371.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 11350   loss 1.0197 | BPC 1.4711 | lr 1.89e-03 | 371.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 11400   loss 0.9725 | BPC 1.4030 | lr 1.88e-03 | 371.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 11450   loss 1.0031 | BPC 1.4471 | lr 1.87e-03 | 371.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 11500   loss 1.0024 | BPC 1.4461 | lr 1.86e-03 | 370.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 11550   loss 1.0028 | BPC 1.4467 | lr 1.85e-03 | 370.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 11600   loss 1.0225 | BPC 1.4751 | lr 1.84e-03 | 370.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 11650   loss 1.0023 | BPC 1.4460 | lr 1.82e-03 | 370.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 11700   loss 1.0120 | BPC 1.4600 | lr 1.81e-03 | 370.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 11750   loss 1.0142 | BPC 1.4631 | lr 1.80e-03 | 369.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 11800   loss 1.0089 | BPC 1.4555 | lr 1.79e-03 | 369.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 11850   loss 1.0047 | BPC 1.4495 | lr 1.78e-03 | 369.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 11900   loss 1.0327 | BPC 1.4899 | lr 1.77e-03 | 369.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 11950   loss 1.0179 | BPC 1.4686 | lr 1.76e-03 | 369.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 12000   loss 0.9893 | BPC 1.4272 | lr 1.75e-03 | 368.8k tok/s | peak 4.6 GB | eta 0.3h
+step 12000 | val loss 1.0613 | val BPC 1.5312  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.5312)
+   step 12050   loss 1.0154 | BPC 1.4650 | lr 1.74e-03 | 365.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 12100   loss 0.9871 | BPC 1.4241 | lr 1.73e-03 | 365.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 12150   loss 1.0241 | BPC 1.4775 | lr 1.72e-03 | 364.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 12200   loss 1.0425 | BPC 1.5040 | lr 1.71e-03 | 364.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 12250   loss 1.0162 | BPC 1.4661 | lr 1.70e-03 | 364.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 12300   loss 1.0082 | BPC 1.4545 | lr 1.69e-03 | 364.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 12350   loss 1.0238 | BPC 1.4771 | lr 1.68e-03 | 364.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 12400   loss 0.9981 | BPC 1.4400 | lr 1.67e-03 | 363.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 12450   loss 1.0161 | BPC 1.4660 | lr 1.66e-03 | 363.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 12500   loss 1.0296 | BPC 1.4854 | lr 1.65e-03 | 363.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 12550   loss 1.0030 | BPC 1.4470 | lr 1.64e-03 | 363.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 12600   loss 1.0325 | BPC 1.4896 | lr 1.63e-03 | 363.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 12650   loss 1.0107 | BPC 1.4581 | lr 1.62e-03 | 363.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 12700   loss 1.0173 | BPC 1.4677 | lr 1.61e-03 | 362.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 12750   loss 1.0219 | BPC 1.4744 | lr 1.60e-03 | 362.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 12800   loss 0.9993 | BPC 1.4417 | lr 1.59e-03 | 362.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 12850   loss 1.0279 | BPC 1.4829 | lr 1.58e-03 | 362.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 12900   loss 1.0017 | BPC 1.4452 | lr 1.57e-03 | 362.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 12950   loss 0.9699 | BPC 1.3992 | lr 1.56e-03 | 362.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 13000   loss 0.9999 | BPC 1.4426 | lr 1.55e-03 | 362.0k tok/s | peak 4.6 GB | eta 0.3h
+step 13000 | val loss 1.0496 | val BPC 1.5142  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.5142)
+   step 13050   loss 1.0265 | BPC 1.4809 | lr 1.54e-03 | 358.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 13100   loss 1.0282 | BPC 1.4834 | lr 1.53e-03 | 358.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 13150   loss 0.9975 | BPC 1.4390 | lr 1.52e-03 | 358.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 13200   loss 1.0007 | BPC 1.4437 | lr 1.51e-03 | 358.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 13250   loss 1.0047 | BPC 1.4495 | lr 1.50e-03 | 358.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 13300   loss 1.0212 | BPC 1.4733 | lr 1.49e-03 | 358.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 13350   loss 1.0254 | BPC 1.4793 | lr 1.48e-03 | 358.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 13400   loss 1.0005 | BPC 1.4434 | lr 1.47e-03 | 357.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 13450   loss 1.0096 | BPC 1.4565 | lr 1.46e-03 | 357.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 13500   loss 1.0175 | BPC 1.4679 | lr 1.45e-03 | 357.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 13550   loss 1.0018 | BPC 1.4453 | lr 1.44e-03 | 357.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 13600   loss 0.9920 | BPC 1.4311 | lr 1.43e-03 | 357.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 13650   loss 1.0127 | BPC 1.4610 | lr 1.42e-03 | 357.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 13700   loss 1.0241 | BPC 1.4775 | lr 1.41e-03 | 357.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 13750   loss 1.0035 | BPC 1.4477 | lr 1.40e-03 | 356.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 13800   loss 1.0072 | BPC 1.4530 | lr 1.39e-03 | 356.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 13850   loss 0.9767 | BPC 1.4091 | lr 1.38e-03 | 356.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 13900   loss 0.9989 | BPC 1.4411 | lr 1.36e-03 | 356.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 13950   loss 0.9888 | BPC 1.4266 | lr 1.35e-03 | 356.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 14000   loss 0.9931 | BPC 1.4328 | lr 1.34e-03 | 356.3k tok/s | peak 4.6 GB | eta 0.3h
+step 14000 | val loss 1.0451 | val BPC 1.5078  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.5078)
+   step 14050   loss 1.0192 | BPC 1.4704 | lr 1.33e-03 | 353.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 14100   loss 0.9932 | BPC 1.4329 | lr 1.32e-03 | 353.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 14150   loss 0.9900 | BPC 1.4283 | lr 1.31e-03 | 353.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 14200   loss 0.9904 | BPC 1.4288 | lr 1.30e-03 | 353.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 14250   loss 1.0111 | BPC 1.4587 | lr 1.29e-03 | 353.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 14300   loss 0.9848 | BPC 1.4208 | lr 1.28e-03 | 353.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 14350   loss 0.9813 | BPC 1.4158 | lr 1.27e-03 | 352.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 14400   loss 1.0058 | BPC 1.4510 | lr 1.26e-03 | 352.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 14450   loss 0.9835 | BPC 1.4189 | lr 1.25e-03 | 352.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 14500   loss 0.9871 | BPC 1.4240 | lr 1.24e-03 | 352.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 14550   loss 0.9597 | BPC 1.3845 | lr 1.23e-03 | 352.4k tok/s | peak 4.6 GB | eta 0.3h
+   step 14600   loss 1.0134 | BPC 1.4621 | lr 1.22e-03 | 352.3k tok/s | peak 4.6 GB | eta 0.3h
+   step 14650   loss 0.9632 | BPC 1.3896 | lr 1.21e-03 | 352.2k tok/s | peak 4.6 GB | eta 0.3h
+   step 14700   loss 0.9810 | BPC 1.4153 | lr 1.20e-03 | 352.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 14750   loss 0.9749 | BPC 1.4065 | lr 1.19e-03 | 352.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 14800   loss 0.9847 | BPC 1.4206 | lr 1.18e-03 | 351.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 14850   loss 0.9721 | BPC 1.4024 | lr 1.17e-03 | 351.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 14900   loss 0.9938 | BPC 1.4338 | lr 1.16e-03 | 351.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 14950   loss 0.9559 | BPC 1.3791 | lr 1.15e-03 | 351.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 15000   loss 0.9695 | BPC 1.3987 | lr 1.14e-03 | 351.6k tok/s | peak 4.6 GB | eta 0.3h
+step 15000 | val loss 1.0405 | val BPC 1.5012  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.5012)
+   step 15050   loss 0.9303 | BPC 1.3422 | lr 1.13e-03 | 349.1k tok/s | peak 4.6 GB | eta 0.3h
+   step 15100   loss 1.0008 | BPC 1.4439 | lr 1.13e-03 | 349.0k tok/s | peak 4.6 GB | eta 0.3h
+   step 15150   loss 0.9901 | BPC 1.4284 | lr 1.12e-03 | 348.9k tok/s | peak 4.6 GB | eta 0.3h
+   step 15200   loss 0.9812 | BPC 1.4155 | lr 1.11e-03 | 348.8k tok/s | peak 4.6 GB | eta 0.3h
+   step 15250   loss 0.9997 | BPC 1.4422 | lr 1.10e-03 | 348.7k tok/s | peak 4.6 GB | eta 0.3h
+   step 15300   loss 0.9743 | BPC 1.4057 | lr 1.09e-03 | 348.6k tok/s | peak 4.6 GB | eta 0.3h
+   step 15350   loss 0.9893 | BPC 1.4273 | lr 1.08e-03 | 348.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 15400   loss 0.9796 | BPC 1.4132 | lr 1.07e-03 | 348.5k tok/s | peak 4.6 GB | eta 0.3h
+   step 15450   loss 0.9961 | BPC 1.4371 | lr 1.06e-03 | 348.4k tok/s | peak 4.6 GB | eta 0.2h
+   step 15500   loss 0.9825 | BPC 1.4175 | lr 1.05e-03 | 348.3k tok/s | peak 4.6 GB | eta 0.2h
+   step 15550   loss 0.9906 | BPC 1.4291 | lr 1.04e-03 | 348.2k tok/s | peak 4.6 GB | eta 0.2h
+   step 15600   loss 0.9937 | BPC 1.4336 | lr 1.03e-03 | 348.1k tok/s | peak 4.6 GB | eta 0.2h
+   step 15650   loss 0.9640 | BPC 1.3907 | lr 1.02e-03 | 348.1k tok/s | peak 4.6 GB | eta 0.2h
+   step 15700   loss 0.9858 | BPC 1.4222 | lr 1.01e-03 | 348.0k tok/s | peak 4.6 GB | eta 0.2h
+   step 15750   loss 1.0053 | BPC 1.4504 | lr 1.00e-03 | 347.9k tok/s | peak 4.6 GB | eta 0.2h
+   step 15800   loss 0.9702 | BPC 1.3997 | lr 9.90e-04 | 347.9k tok/s | peak 4.6 GB | eta 0.2h
+   step 15850   loss 1.0114 | BPC 1.4591 | lr 9.81e-04 | 347.8k tok/s | peak 4.6 GB | eta 0.2h
+   step 15900   loss 0.9657 | BPC 1.3933 | lr 9.71e-04 | 347.7k tok/s | peak 4.6 GB | eta 0.2h
+   step 15950   loss 0.9598 | BPC 1.3846 | lr 9.62e-04 | 347.6k tok/s | peak 4.6 GB | eta 0.2h
+   step 16000   loss 0.9741 | BPC 1.4054 | lr 9.52e-04 | 347.6k tok/s | peak 4.6 GB | eta 0.2h
+step 16000 | val loss 1.0315 | val BPC 1.4882  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.4882)
+   step 16050   loss 1.0073 | BPC 1.4532 | lr 9.43e-04 | 345.3k tok/s | peak 4.6 GB | eta 0.2h
+   step 16100   loss 0.9973 | BPC 1.4387 | lr 9.34e-04 | 345.2k tok/s | peak 4.6 GB | eta 0.2h
+   step 16150   loss 0.9916 | BPC 1.4306 | lr 9.24e-04 | 345.2k tok/s | peak 4.6 GB | eta 0.2h
+   step 16200   loss 0.9754 | BPC 1.4072 | lr 9.15e-04 | 345.1k tok/s | peak 4.6 GB | eta 0.2h
+   step 16250   loss 0.9876 | BPC 1.4249 | lr 9.06e-04 | 345.0k tok/s | peak 4.6 GB | eta 0.2h
+   step 16300   loss 0.9984 | BPC 1.4404 | lr 8.97e-04 | 344.9k tok/s | peak 4.6 GB | eta 0.2h
+   step 16350   loss 0.9433 | BPC 1.3609 | lr 8.87e-04 | 344.9k tok/s | peak 4.6 GB | eta 0.2h
+   step 16400   loss 0.9837 | BPC 1.4192 | lr 8.78e-04 | 344.8k tok/s | peak 4.6 GB | eta 0.2h
+   step 16450   loss 0.9860 | BPC 1.4226 | lr 8.69e-04 | 344.8k tok/s | peak 4.6 GB | eta 0.2h
+   step 16500   loss 0.9672 | BPC 1.3954 | lr 8.60e-04 | 344.7k tok/s | peak 4.6 GB | eta 0.2h
+   step 16550   loss 0.9582 | BPC 1.3824 | lr 8.51e-04 | 344.6k tok/s | peak 4.6 GB | eta 0.2h
+   step 16600   loss 0.9904 | BPC 1.4288 | lr 8.42e-04 | 344.5k tok/s | peak 4.6 GB | eta 0.2h
+   step 16650   loss 0.9741 | BPC 1.4054 | lr 8.33e-04 | 344.5k tok/s | peak 4.6 GB | eta 0.2h
+   step 16700   loss 0.9823 | BPC 1.4172 | lr 8.24e-04 | 344.4k tok/s | peak 4.6 GB | eta 0.2h
+   step 16750   loss 1.0017 | BPC 1.4451 | lr 8.15e-04 | 344.4k tok/s | peak 4.6 GB | eta 0.2h
+   step 16800   loss 0.9957 | BPC 1.4366 | lr 8.06e-04 | 344.3k tok/s | peak 4.6 GB | eta 0.2h
+   step 16850   loss 0.9673 | BPC 1.3955 | lr 7.97e-04 | 344.3k tok/s | peak 4.6 GB | eta 0.2h
+   step 16900   loss 0.9575 | BPC 1.3814 | lr 7.88e-04 | 344.2k tok/s | peak 4.6 GB | eta 0.2h
+   step 16950   loss 0.9856 | BPC 1.4219 | lr 7.79e-04 | 344.2k tok/s | peak 4.6 GB | eta 0.2h
+   step 17000   loss 0.9461 | BPC 1.3649 | lr 7.71e-04 | 344.1k tok/s | peak 4.6 GB | eta 0.2h
+step 17000 | val loss 1.0253 | val BPC 1.4792  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.4792)
+   step 17050   loss 0.9889 | BPC 1.4267 | lr 7.62e-04 | 342.0k tok/s | peak 4.6 GB | eta 0.2h
+   step 17100   loss 0.9716 | BPC 1.4017 | lr 7.53e-04 | 342.0k tok/s | peak 4.6 GB | eta 0.2h
+   step 17150   loss 0.9530 | BPC 1.3748 | lr 7.44e-04 | 341.9k tok/s | peak 4.6 GB | eta 0.2h
+   step 17200   loss 0.9951 | BPC 1.4356 | lr 7.36e-04 | 341.9k tok/s | peak 4.6 GB | eta 0.2h
+   step 17250   loss 0.9642 | BPC 1.3911 | lr 7.27e-04 | 341.8k tok/s | peak 4.6 GB | eta 0.2h
+   step 17300   loss 0.9566 | BPC 1.3801 | lr 7.19e-04 | 341.7k tok/s | peak 4.6 GB | eta 0.2h
+   step 17350   loss 0.9621 | BPC 1.3881 | lr 7.10e-04 | 341.7k tok/s | peak 4.6 GB | eta 0.2h
+   step 17400   loss 0.9624 | BPC 1.3885 | lr 7.02e-04 | 341.6k tok/s | peak 4.6 GB | eta 0.2h
+   step 17450   loss 0.9588 | BPC 1.3832 | lr 6.93e-04 | 341.6k tok/s | peak 4.6 GB | eta 0.2h
+   step 17500   loss 0.9753 | BPC 1.4071 | lr 6.85e-04 | 341.5k tok/s | peak 4.6 GB | eta 0.2h
+   step 17550   loss 0.9798 | BPC 1.4135 | lr 6.76e-04 | 341.4k tok/s | peak 4.6 GB | eta 0.2h
+   step 17600   loss 0.9745 | BPC 1.4059 | lr 6.68e-04 | 341.4k tok/s | peak 4.6 GB | eta 0.2h
+   step 17650   loss 0.9759 | BPC 1.4079 | lr 6.60e-04 | 341.4k tok/s | peak 4.6 GB | eta 0.2h
+   step 17700   loss 0.9634 | BPC 1.3899 | lr 6.51e-04 | 341.3k tok/s | peak 4.6 GB | eta 0.2h
+   step 17750   loss 0.9761 | BPC 1.4082 | lr 6.43e-04 | 341.3k tok/s | peak 4.6 GB | eta 0.2h
+   step 17800   loss 0.9808 | BPC 1.4150 | lr 6.35e-04 | 341.2k tok/s | peak 4.6 GB | eta 0.2h
+   step 17850   loss 0.9654 | BPC 1.3928 | lr 6.27e-04 | 341.2k tok/s | peak 4.6 GB | eta 0.2h
+   step 17900   loss 1.0023 | BPC 1.4459 | lr 6.19e-04 | 341.1k tok/s | peak 4.6 GB | eta 0.2h
+   step 17950   loss 0.9517 | BPC 1.3730 | lr 6.10e-04 | 341.1k tok/s | peak 4.6 GB | eta 0.2h
+   step 18000   loss 0.9624 | BPC 1.3885 | lr 6.02e-04 | 341.1k tok/s | peak 4.6 GB | eta 0.2h
+step 18000 | val loss 1.0207 | val BPC 1.4726  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.4726)
+   step 18050   loss 0.9625 | BPC 1.3885 | lr 5.94e-04 | 339.1k tok/s | peak 4.6 GB | eta 0.2h
+   step 18100   loss 0.9434 | BPC 1.3610 | lr 5.86e-04 | 339.1k tok/s | peak 4.6 GB | eta 0.2h
+   step 18150   loss 0.9766 | BPC 1.4090 | lr 5.79e-04 | 339.0k tok/s | peak 4.6 GB | eta 0.2h
+   step 18200   loss 0.9444 | BPC 1.3625 | lr 5.71e-04 | 339.0k tok/s | peak 4.6 GB | eta 0.2h
+   step 18250   loss 0.9764 | BPC 1.4087 | lr 5.63e-04 | 339.0k tok/s | peak 4.6 GB | eta 0.2h
+   step 18300   loss 0.9679 | BPC 1.3964 | lr 5.55e-04 | 338.9k tok/s | peak 4.6 GB | eta 0.2h
+   step 18350   loss 0.9689 | BPC 1.3978 | lr 5.47e-04 | 338.9k tok/s | peak 4.6 GB | eta 0.2h
+   step 18400   loss 0.9728 | BPC 1.4034 | lr 5.40e-04 | 338.8k tok/s | peak 4.6 GB | eta 0.2h
+   step 18450   loss 0.9720 | BPC 1.4023 | lr 5.32e-04 | 338.8k tok/s | peak 4.6 GB | eta 0.2h
+   step 18500   loss 0.9924 | BPC 1.4317 | lr 5.24e-04 | 338.7k tok/s | peak 4.6 GB | eta 0.2h
+   step 18550   loss 1.0113 | BPC 1.4591 | lr 5.17e-04 | 338.7k tok/s | peak 4.6 GB | eta 0.2h
+   step 18600   loss 0.9696 | BPC 1.3988 | lr 5.09e-04 | 338.7k tok/s | peak 4.6 GB | eta 0.2h
+   step 18650   loss 0.9428 | BPC 1.3602 | lr 5.02e-04 | 338.6k tok/s | peak 4.6 GB | eta 0.2h
+   step 18700   loss 0.9931 | BPC 1.4328 | lr 4.94e-04 | 338.6k tok/s | peak 4.6 GB | eta 0.2h
+   step 18750   loss 0.9209 | BPC 1.3286 | lr 4.87e-04 | 338.6k tok/s | peak 4.6 GB | eta 0.2h
+   step 18800   loss 0.9663 | BPC 1.3941 | lr 4.80e-04 | 338.5k tok/s | peak 4.6 GB | eta 0.2h
+   step 18850   loss 0.9776 | BPC 1.4103 | lr 4.72e-04 | 338.5k tok/s | peak 4.6 GB | eta 0.2h
+   step 18900   loss 0.9809 | BPC 1.4151 | lr 4.65e-04 | 338.5k tok/s | peak 4.6 GB | eta 0.2h
+   step 18950   loss 0.9696 | BPC 1.3988 | lr 4.58e-04 | 338.4k tok/s | peak 4.6 GB | eta 0.2h
+   step 19000   loss 0.9577 | BPC 1.3816 | lr 4.51e-04 | 338.4k tok/s | peak 4.6 GB | eta 0.2h
+step 19000 | val loss 1.0153 | val BPC 1.4648  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.4648)
+   step 19050   loss 0.9743 | BPC 1.4056 | lr 4.44e-04 | 336.6k tok/s | peak 4.6 GB | eta 0.2h
+   step 19100   loss 0.9595 | BPC 1.3843 | lr 4.36e-04 | 336.6k tok/s | peak 4.6 GB | eta 0.2h
+   step 19150   loss 0.9430 | BPC 1.3605 | lr 4.29e-04 | 336.5k tok/s | peak 4.6 GB | eta 0.2h
+   step 19200   loss 0.9813 | BPC 1.4158 | lr 4.22e-04 | 336.5k tok/s | peak 4.6 GB | eta 0.2h
+   step 19250   loss 0.9383 | BPC 1.3537 | lr 4.16e-04 | 336.5k tok/s | peak 4.6 GB | eta 0.2h
+   step 19300   loss 0.9605 | BPC 1.3857 | lr 4.09e-04 | 336.4k tok/s | peak 4.6 GB | eta 0.2h
+   step 19350   loss 0.9797 | BPC 1.4134 | lr 4.02e-04 | 336.4k tok/s | peak 4.6 GB | eta 0.2h
+   step 19400   loss 0.9365 | BPC 1.3510 | lr 3.95e-04 | 336.3k tok/s | peak 4.6 GB | eta 0.2h
+   step 19450   loss 0.9681 | BPC 1.3967 | lr 3.88e-04 | 336.3k tok/s | peak 4.6 GB | eta 0.2h
+   step 19500   loss 0.9388 | BPC 1.3544 | lr 3.82e-04 | 336.3k tok/s | peak 4.6 GB | eta 0.1h
+   step 19550   loss 0.9698 | BPC 1.3991 | lr 3.75e-04 | 336.3k tok/s | peak 4.6 GB | eta 0.1h
+   step 19600   loss 0.9631 | BPC 1.3894 | lr 3.68e-04 | 336.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 19650   loss 0.9800 | BPC 1.4139 | lr 3.62e-04 | 336.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 19700   loss 0.9695 | BPC 1.3987 | lr 3.55e-04 | 336.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 19750   loss 0.9756 | BPC 1.4075 | lr 3.49e-04 | 336.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 19800   loss 0.9490 | BPC 1.3691 | lr 3.43e-04 | 336.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 19850   loss 0.9553 | BPC 1.3782 | lr 3.36e-04 | 336.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 19900   loss 0.9715 | BPC 1.4016 | lr 3.30e-04 | 336.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 19950   loss 0.9627 | BPC 1.3890 | lr 3.24e-04 | 336.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 20000   loss 0.9715 | BPC 1.4016 | lr 3.18e-04 | 336.0k tok/s | peak 4.6 GB | eta 0.1h
+step 20000 | val loss 1.0120 | val BPC 1.4600  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.4600)
+   step 20050   loss 0.9637 | BPC 1.3904 | lr 3.12e-04 | 334.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 20100   loss 0.9691 | BPC 1.3980 | lr 3.06e-04 | 334.3k tok/s | peak 4.6 GB | eta 0.1h
+   step 20150   loss 0.9549 | BPC 1.3777 | lr 3.00e-04 | 334.3k tok/s | peak 4.6 GB | eta 0.1h
+   step 20200   loss 1.0029 | BPC 1.4469 | lr 2.94e-04 | 334.3k tok/s | peak 4.6 GB | eta 0.1h
+   step 20250   loss 0.9322 | BPC 1.3449 | lr 2.88e-04 | 334.3k tok/s | peak 4.6 GB | eta 0.1h
+   step 20300   loss 0.9302 | BPC 1.3419 | lr 2.82e-04 | 334.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 20350   loss 0.9691 | BPC 1.3982 | lr 2.76e-04 | 334.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 20400   loss 0.9423 | BPC 1.3595 | lr 2.70e-04 | 334.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 20450   loss 0.9844 | BPC 1.4201 | lr 2.65e-04 | 334.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 20500   loss 0.9630 | BPC 1.3894 | lr 2.59e-04 | 334.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 20550   loss 0.9933 | BPC 1.4330 | lr 2.53e-04 | 334.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 20600   loss 0.9659 | BPC 1.3936 | lr 2.48e-04 | 334.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 20650   loss 0.9549 | BPC 1.3776 | lr 2.43e-04 | 334.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 20700   loss 0.9699 | BPC 1.3992 | lr 2.37e-04 | 334.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 20750   loss 0.9832 | BPC 1.4184 | lr 2.32e-04 | 334.0k tok/s | peak 4.6 GB | eta 0.1h
+   step 20800   loss 0.9407 | BPC 1.3571 | lr 2.26e-04 | 334.0k tok/s | peak 4.6 GB | eta 0.1h
+   step 20850   loss 0.9665 | BPC 1.3944 | lr 2.21e-04 | 334.0k tok/s | peak 4.6 GB | eta 0.1h
+   step 20900   loss 0.9667 | BPC 1.3946 | lr 2.16e-04 | 334.0k tok/s | peak 4.6 GB | eta 0.1h
+   step 20950   loss 0.9553 | BPC 1.3782 | lr 2.11e-04 | 334.0k tok/s | peak 4.6 GB | eta 0.1h
+   step 21000   loss 0.9861 | BPC 1.4227 | lr 2.06e-04 | 333.9k tok/s | peak 4.6 GB | eta 0.1h
+step 21000 | val loss 1.0085 | val BPC 1.4550  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.4550)
+   step 21050   loss 0.9334 | BPC 1.3466 | lr 2.01e-04 | 332.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 21100   loss 0.9260 | BPC 1.3359 | lr 1.96e-04 | 332.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 21150   loss 0.9346 | BPC 1.3483 | lr 1.91e-04 | 332.3k tok/s | peak 4.6 GB | eta 0.1h
+   step 21200   loss 0.9836 | BPC 1.4190 | lr 1.86e-04 | 332.3k tok/s | peak 4.6 GB | eta 0.1h
+   step 21250   loss 0.9634 | BPC 1.3898 | lr 1.81e-04 | 332.3k tok/s | peak 4.6 GB | eta 0.1h
+   step 21300   loss 0.9504 | BPC 1.3711 | lr 1.77e-04 | 332.3k tok/s | peak 4.6 GB | eta 0.1h
+   step 21350   loss 0.9586 | BPC 1.3830 | lr 1.72e-04 | 332.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 21400   loss 0.9342 | BPC 1.3478 | lr 1.67e-04 | 332.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 21450   loss 0.9597 | BPC 1.3845 | lr 1.63e-04 | 332.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 21500   loss 0.9304 | BPC 1.3423 | lr 1.58e-04 | 332.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 21550   loss 0.9637 | BPC 1.3903 | lr 1.54e-04 | 332.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 21600   loss 0.9631 | BPC 1.3894 | lr 1.50e-04 | 332.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 21650   loss 0.9374 | BPC 1.3524 | lr 1.45e-04 | 332.2k tok/s | peak 4.6 GB | eta 0.1h
+   step 21700   loss 0.9238 | BPC 1.3328 | lr 1.41e-04 | 332.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 21750   loss 0.9476 | BPC 1.3671 | lr 1.37e-04 | 332.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 21800   loss 0.9402 | BPC 1.3565 | lr 1.33e-04 | 332.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 21850   loss 0.9632 | BPC 1.3896 | lr 1.29e-04 | 332.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 21900   loss 0.9439 | BPC 1.3618 | lr 1.25e-04 | 332.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 21950   loss 0.9472 | BPC 1.3666 | lr 1.21e-04 | 332.1k tok/s | peak 4.6 GB | eta 0.1h
+   step 22000   loss 0.9596 | BPC 1.3843 | lr 1.17e-04 | 332.1k tok/s | peak 4.6 GB | eta 0.1h
+step 22000 | val loss 1.0059 | val BPC 1.4513  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.4513)
+   step 22050   loss 0.9651 | BPC 1.3924 | lr 1.13e-04 | 330.6k tok/s | peak 4.6 GB | eta 0.1h
+   step 22100   loss 0.9169 | BPC 1.3228 | lr 1.09e-04 | 330.6k tok/s | peak 4.6 GB | eta 0.1h
+   step 22150   loss 0.9668 | BPC 1.3948 | lr 1.06e-04 | 330.5k tok/s | peak 4.6 GB | eta 0.1h
+   step 22200   loss 0.9488 | BPC 1.3688 | lr 1.02e-04 | 330.5k tok/s | peak 4.6 GB | eta 0.1h
+   step 22250   loss 0.9785 | BPC 1.4117 | lr 9.85e-05 | 330.5k tok/s | peak 4.6 GB | eta 0.1h
+   step 22300   loss 0.9835 | BPC 1.4189 | lr 9.49e-05 | 330.5k tok/s | peak 4.6 GB | eta 0.1h
+   step 22350   loss 0.9492 | BPC 1.3695 | lr 9.15e-05 | 330.5k tok/s | peak 4.6 GB | eta 0.1h
+   step 22400   loss 0.9876 | BPC 1.4249 | lr 8.81e-05 | 330.5k tok/s | peak 4.6 GB | eta 0.1h
+   step 22450   loss 0.9453 | BPC 1.3638 | lr 8.48e-05 | 330.5k tok/s | peak 4.6 GB | eta 0.1h
+   step 22500   loss 0.9206 | BPC 1.3282 | lr 8.15e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 22550   loss 0.9714 | BPC 1.4015 | lr 7.83e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 22600   loss 0.9458 | BPC 1.3644 | lr 7.52e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 22650   loss 0.9634 | BPC 1.3899 | lr 7.21e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 22700   loss 0.9364 | BPC 1.3510 | lr 6.91e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 22750   loss 0.9560 | BPC 1.3791 | lr 6.61e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 22800   loss 0.9308 | BPC 1.3428 | lr 6.32e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 22850   loss 0.9406 | BPC 1.3571 | lr 6.04e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 22900   loss 0.9275 | BPC 1.3381 | lr 5.77e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 22950   loss 0.9371 | BPC 1.3520 | lr 5.50e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+   step 23000   loss 0.9358 | BPC 1.3500 | lr 5.23e-05 | 330.4k tok/s | peak 4.6 GB | eta 0.1h
+step 23000 | val loss 1.0039 | val BPC 1.4483  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.4483)
+   step 23050   loss 0.9526 | BPC 1.3742 | lr 4.98e-05 | 329.0k tok/s | peak 4.6 GB | eta 0.1h
+   step 23100   loss 0.9363 | BPC 1.3508 | lr 4.73e-05 | 328.9k tok/s | peak 4.6 GB | eta 0.1h
+   step 23150   loss 0.9836 | BPC 1.4191 | lr 4.48e-05 | 328.9k tok/s | peak 4.6 GB | eta 0.1h
+   step 23200   loss 0.9496 | BPC 1.3699 | lr 4.24e-05 | 328.9k tok/s | peak 4.6 GB | eta 0.0h
+   step 23250   loss 0.9481 | BPC 1.3678 | lr 4.01e-05 | 328.9k tok/s | peak 4.6 GB | eta 0.0h
+   step 23300   loss 0.9362 | BPC 1.3506 | lr 3.79e-05 | 328.9k tok/s | peak 4.6 GB | eta 0.0h
+   step 23350   loss 0.9460 | BPC 1.3647 | lr 3.57e-05 | 328.9k tok/s | peak 4.6 GB | eta 0.0h
+   step 23400   loss 0.9583 | BPC 1.3825 | lr 3.36e-05 | 328.9k tok/s | peak 4.6 GB | eta 0.0h
+   step 23450   loss 0.9513 | BPC 1.3724 | lr 3.15e-05 | 328.9k tok/s | peak 4.6 GB | eta 0.0h
+   step 23500   loss 0.9527 | BPC 1.3745 | lr 2.95e-05 | 328.9k tok/s | peak 4.6 GB | eta 0.0h
+   step 23550   loss 0.9465 | BPC 1.3655 | lr 2.76e-05 | 328.8k tok/s | peak 4.6 GB | eta 0.0h
+   step 23600   loss 0.9642 | BPC 1.3911 | lr 2.57e-05 | 328.8k tok/s | peak 4.6 GB | eta 0.0h
+   step 23650   loss 0.9496 | BPC 1.3700 | lr 2.39e-05 | 328.8k tok/s | peak 4.6 GB | eta 0.0h
+   step 23700   loss 0.9613 | BPC 1.3868 | lr 2.22e-05 | 328.8k tok/s | peak 4.6 GB | eta 0.0h
+   step 23750   loss 0.9141 | BPC 1.3188 | lr 2.05e-05 | 328.8k tok/s | peak 4.6 GB | eta 0.0h
+   step 23800   loss 0.9558 | BPC 1.3790 | lr 1.89e-05 | 328.8k tok/s | peak 4.6 GB | eta 0.0h
+   step 23850   loss 0.9379 | BPC 1.3531 | lr 1.74e-05 | 328.8k tok/s | peak 4.6 GB | eta 0.0h
+   step 23900   loss 0.9406 | BPC 1.3570 | lr 1.59e-05 | 328.8k tok/s | peak 4.6 GB | eta 0.0h
+   step 23950   loss 0.9691 | BPC 1.3981 | lr 1.45e-05 | 328.8k tok/s | peak 4.6 GB | eta 0.0h
+   step 24000   loss 0.9131 | BPC 1.3173 | lr 1.31e-05 | 328.8k tok/s | peak 4.6 GB | eta 0.0h
+step 24000 | val loss 1.0034 | val BPC 1.4477  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.4477)
+   step 24050   loss 0.9631 | BPC 1.3895 | lr 1.19e-05 | 327.5k tok/s | peak 4.6 GB | eta 0.0h
+   step 24100   loss 0.9652 | BPC 1.3925 | lr 1.06e-05 | 327.5k tok/s | peak 4.6 GB | eta 0.0h
+   step 24150   loss 0.9570 | BPC 1.3807 | lr 9.49e-06 | 327.5k tok/s | peak 4.6 GB | eta 0.0h
+   step 24200   loss 0.9172 | BPC 1.3232 | lr 8.41e-06 | 327.5k tok/s | peak 4.6 GB | eta 0.0h
+   step 24250   loss 0.9533 | BPC 1.3754 | lr 7.39e-06 | 327.5k tok/s | peak 4.6 GB | eta 0.0h
+   step 24300   loss 0.9579 | BPC 1.3819 | lr 6.44e-06 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24350   loss 0.9175 | BPC 1.3237 | lr 5.55e-06 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24400   loss 0.9484 | BPC 1.3683 | lr 4.73e-06 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24450   loss 0.9460 | BPC 1.3649 | lr 3.98e-06 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24500   loss 0.9307 | BPC 1.3428 | lr 3.29e-06 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24550   loss 0.9699 | BPC 1.3993 | lr 2.66e-06 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24600   loss 0.9534 | BPC 1.3754 | lr 2.10e-06 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24650   loss 0.9492 | BPC 1.3694 | lr 1.61e-06 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24700   loss 0.9690 | BPC 1.3979 | lr 1.18e-06 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24750   loss 0.9468 | BPC 1.3660 | lr 8.22e-07 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24800   loss 0.9500 | BPC 1.3706 | lr 5.26e-07 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24850   loss 0.9508 | BPC 1.3716 | lr 2.96e-07 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24900   loss 0.9460 | BPC 1.3649 | lr 1.32e-07 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 24950   loss 0.9530 | BPC 1.3749 | lr 3.29e-08 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+   step 25000   loss 0.9313 | BPC 1.3435 | lr 0.00e+00 | 327.4k tok/s | peak 4.6 GB | eta 0.0h
+step 25000 | val loss 1.0033 | val BPC 1.4474  (best)
+Saved /workspace/out/results/best_tf8k_warmup_model.pth (val BPC 1.4474)
+final state at step 25000 -> /workspace/out/results/tf8k_warmup_train_state.pth
+
+Stopped: reached --max_steps
+   25000 steps in 0.70h (819.2M tokens, 326.1k tok/s, 4 GPUs)
+   best val BPC 1.4474 -> /workspace/out/results/best_tf8k_warmup_model.pth
+   resume with:  torchrun --nproc_per_node=4 train_enwiki.py --resume /workspace/out/results/tf8k_warmup_train_state.pth

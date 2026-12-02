@@ -1,0 +1,3 @@
+### /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/out/results/tf8k_warmup_train_state.pth --out /workspace/out/results/enwik8_eval_transformer_8k_warmup_val.json --split val --contexts 8192
+context  8192  val BPC 1.3959 | first 1024 1.5060 | after 1.3802  (113s)
+wrote /workspace/out/results/enwik8_eval_transformer_8k_warmup_val.json

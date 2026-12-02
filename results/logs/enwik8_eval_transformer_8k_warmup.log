@@ -1,0 +1,7 @@
+### /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/out/results/tf8k_warmup_train_state.pth --out /workspace/out/results/enwik8_eval_transformer_8k_warmup.json --contexts 1024 2048 4096 8192 --sliding 8192
+context  1024  test BPC 1.4568  (12s)
+context  2048  test BPC 1.4080 | first 1024 1.4555 | after 1.3605  (30s)
+context  4096  test BPC 1.3752 | first 1024 1.4573 | after 1.3479  (58s)
+context  8192  test BPC 1.3537 | first 1024 1.4556 | after 1.3392  (113s)
+sliding  8192  test BPC 1.3320  (225s)
+wrote /workspace/out/results/enwik8_eval_transformer_8k_warmup.json

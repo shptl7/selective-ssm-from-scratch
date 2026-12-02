@@ -79,10 +79,21 @@ uv run torchrun --nproc_per_node=4 train_enwiki.py --arch transformer --d_model 
 ```
 
 1,878,400 parameters: 4 layers, 4 heads, pre-norm, no dropout. For the 8,192-context
-run, keep the tokens per step the same with `--seq_len 8192 --batch_size 1`. Without a
-warmup that run stalled (see the README). `--seq_warmup_steps 5000` trains on 1k, then 2k,
-then 4k rows for the first 5,000 steps, splitting each batch so tokens per step stay the
-same.
+runs, keep the tokens per step the same with `--seq_len 8192 --batch_size 1`. Without a
+warmup the Transformer stalled (see the README). `--seq_warmup_steps 5000` trains on 1k,
+then 2k, then 4k rows for the first 5,000 steps, splitting each batch so tokens per step
+stay the same. The README's 8k rows, 0.70 h and 0.59 h on 4× L4:
+
+```bash
+uv run torchrun --nproc_per_node=4 train_enwiki.py --arch transformer --d_model 192 \
+    --seq_len 8192 --batch_size 1 --lr 0.0032 --seq_warmup_steps 5000 \
+    --max_steps 25000 --no_grad_checkpoint --log_every 50 \
+    --checkpoint best_tf8k_warmup_model.pth --state tf8k_warmup_train_state.pth
+uv run torchrun --nproc_per_node=4 train_enwiki.py --scan triton \
+    --seq_len 8192 --batch_size 1 --lr 0.0064 --seq_warmup_steps 5000 \
+    --max_steps 25000 --no_grad_checkpoint --log_every 50 \
+    --checkpoint best_ssm8k_warmup_model.pth --state ssm8k_warmup_train_state.pth
+```
 
 ## 5. Haystack runs
 

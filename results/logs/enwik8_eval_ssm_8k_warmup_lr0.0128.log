@@ -1,0 +1,17 @@
+### /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/out/results/ssm8k_warmup_lr0.0128_train_state.pth --out /workspace/out/results/enwik8_eval_ssm_8k_warmup_lr0.0128.json --contexts 1024 2048 4096 8192 --positions 1024
+mean Delta by input byte, relative to the layer mean:
+  space     L0  0.84  L1  0.95  L2  1.02  L3  0.59
+  newline   L0  0.84  L1  1.95  L2  2.57  L3 11.82
+  [         L0  1.14  L1  1.90  L2  1.66  L3  0.31
+  ]         L0  1.00  L1  0.83  L2  0.53  L3  0.38
+  |         L0  0.59  L1  0.78  L2  0.42  L3  0.33
+  <>        L0  1.42  L1  1.32  L2  0.90  L3  0.46
+  digit     L0  0.86  L1  1.45  L2  1.04  L3  2.25
+  letter    L0  1.04  L1  0.96  L2  0.97  L3  0.51
+  other     L0  0.90  L1  1.05  L2  0.99  L3  5.12
+position   1024  recurrent    2.95 ms/token | refeed     13.12 ms/token
+context  1024  test BPC 1.5115  (60s)
+context  2048  test BPC 1.4902 | first 1024 1.5096 | after 1.4709  (61s)
+context  4096  test BPC 1.4791 | first 1024 1.5145 | after 1.4673  (62s)
+context  8192  test BPC 1.4733 | first 1024 1.5143 | after 1.4674  (64s)
+wrote /workspace/out/results/enwik8_eval_ssm_8k_warmup_lr0.0128.json
