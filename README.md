@@ -359,7 +359,7 @@ it. On a laptop CPU (an i7-12700H) at the enwik8 config, batch 8 at `L=1024`, th
 is 10× faster with the default 32-step chunks and a full forward + backward 3.2× faster
 ([JSON](results/scan_speed_cpu.json), from [`experiments/scan_speed.py`](experiments/scan_speed.py)).
 Gradients match the doubling scan to 1e-6 relative, and the saved-tensor count is still 2.
-On one L4, a full training step at that config (batch 8) drops from 1,484 ms to 346 ms (4.3×)
+On one L4, a full training step at that config (batch 8) drops from 1,482 ms to 344 ms (4.3×)
 and peak memory from 6.25 to 5.50 GB, and at `L=8192`, batch 1, the step is 5.2× faster
 ([JSON](results/scan_speed.json)). Test BPC is unchanged (1.605954 against 1.605958). The
 21.5k tok/s above predates this. Training at that config on 4× L4 now runs at 93.9k tok/s
@@ -404,7 +404,9 @@ at batch 8 per GPU, over steps 100 to 200 ([JSON](results/throughput.json)):
 That's 7.9× the chunked scan, and 0.86× the parameter-matched Transformer, which trains at
 865k tok/s between steps 500 and 1,000 of its own [log](results/logs/transformer.log), before
 its first evaluation. The kernel walks the sequence one step at a time, so all of its
-parallelism comes from batch rows and channel blocks.
+parallelism comes from batch rows and channel blocks. On one L4 a full training step takes
+40 ms at batch 8 and `L=1024`, against 304 ms for the PyTorch op, but 88 ms against 311 at
+batch 1 and `L=8192` ([JSON](results/scan_speed.json)).
 
 ## Usage
 

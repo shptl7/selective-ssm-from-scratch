@@ -1,18 +1,24 @@
-### timeout --foreground 15m /usr/bin/python3 /workspace/tmp/scan_speed.py /workspace/out/results/scan_speed.json
+### /usr/bin/python3 -m experiments.scan_speed --out /workspace/out/results/scan_speed.json
 batch 8 x seq 1024
-  doubling (old)       1484.3 ms/step      5.5k tok/s per GPU | peak 6.25 GB
-  chunked CHUNK=16      389.6 ms/step     21.0k tok/s per GPU | peak 5.51 GB
-    3.81x faster | max relative grad diff vs old 1.2e-06
-  chunked CHUNK=32      345.9 ms/step     23.7k tok/s per GPU | peak 5.50 GB
-    4.29x faster | max relative grad diff vs old 9.0e-07
-  chunked CHUNK=64      334.7 ms/step     24.5k tok/s per GPU | peak 5.49 GB
-    4.44x faster | max relative grad diff vs old 8.3e-07
+  scan alone      CHUNK=16    8.9x faster (154 -> 17 ms)
+  scan alone      CHUNK=32   13.2x faster (154 -> 12 ms)
+  scan alone      CHUNK=64   15.0x faster (154 -> 10 ms)
+  training step   chunk16     3.81x faster (1482 -> 389 ms) | max relative grad diff 1.2e-06
+  training step   chunk32     4.31x faster (1482 -> 344 ms) | max relative grad diff 9.0e-07
+  training step   chunk64     4.45x faster (1482 -> 333 ms) | max relative grad diff 8.3e-07
+  training step   fused       4.87x faster (1482 -> 304 ms) | max relative grad diff 1.2e-06
+  training step   triton_bd8 35.26x faster (1482 -> 42 ms) | max relative grad diff 4.2e-06
+  training step   triton_bd16 36.77x faster (1482 -> 40 ms) | max relative grad diff 4.3e-06
+  training step   triton_bd32 36.71x faster (1482 -> 40 ms) | max relative grad diff 4.3e-06
 batch 1 x seq 8192
-  doubling (old)       1811.6 ms/step      4.5k tok/s per GPU | peak 6.19 GB
-  chunked CHUNK=16      404.3 ms/step     20.3k tok/s per GPU | peak 5.45 GB
-    4.48x faster | max relative grad diff vs old 9.4e-07
-  chunked CHUNK=32      348.8 ms/step     23.5k tok/s per GPU | peak 5.45 GB
-    5.19x faster | max relative grad diff vs old 8.6e-07
-  chunked CHUNK=64      337.1 ms/step     24.3k tok/s per GPU | peak 5.44 GB
-    5.37x faster | max relative grad diff vs old 7.1e-07
-### exit 0
+  scan alone      CHUNK=16   10.2x faster (195 -> 19 ms)
+  scan alone      CHUNK=32   16.0x faster (195 -> 12 ms)
+  scan alone      CHUNK=64   18.2x faster (195 -> 11 ms)
+  training step   chunk16     4.51x faster (1813 -> 402 ms) | max relative grad diff 9.4e-07
+  training step   chunk32     5.23x faster (1813 -> 347 ms) | max relative grad diff 8.6e-07
+  training step   chunk64     5.42x faster (1813 -> 335 ms) | max relative grad diff 7.1e-07
+  training step   fused       5.83x faster (1813 -> 311 ms) | max relative grad diff 1.9e-06
+  training step   triton_bd8 20.08x faster (1813 -> 90 ms) | max relative grad diff 1.7e-05
+  training step   triton_bd16 20.65x faster (1813 -> 88 ms) | max relative grad diff 1.7e-05
+  training step   triton_bd32 17.86x faster (1813 -> 101 ms) | max relative grad diff 1.7e-05
+wrote /workspace/out/results/scan_speed.json

@@ -137,6 +137,6 @@ Transformer on all four, with a wall-clock budget and resume across sessions.
 | 4× L4, `d_state=16`, batch 8/GPU, no checkpointing | 32,768 | 1.5 | 21.5k |
 
 The L4 row predates the chunked scan. On one L4 a training step at that config dropped
-from 1,484 ms to 346 ms ([`results/scan_speed.json`](results/scan_speed.json)). Training at
+from 1,482 ms to 344 ms ([`results/scan_speed.json`](results/scan_speed.json)). Training at
 that config now runs at 93.9k tok/s with `--scan chunked`, 107k with `fused` and 744k with
 `triton` ([`results/throughput.json`](results/throughput.json)).
