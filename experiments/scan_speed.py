@@ -53,11 +53,8 @@ def timed(fn):
     return ms, (torch.cuda.max_memory_allocated() / 2 ** 30 if CUDA else None)
 
 
-def measure(B, L):
-    r = {}
-    print(f"batch {B} x seq {L}", flush=True)
-
-    # The scan alone, forward, on inputs of the shape the model scans: (B, L, d_inner * d_state).
+def scan_alone(B, L, r):
+    """The scan alone, forward, on inputs of the shape the model scans: (B, L, d_inner * d_state)."""
     torch.manual_seed(0)
     a = torch.rand(B, L, 512 * 16, device=dev) * 0.1 + 0.9
     x = torch.randn(B, L, 512 * 16, device=dev)
@@ -68,6 +65,12 @@ def measure(B, L):
             r[f"scan_chunk{c}_ms"] = timed(lambda: chunked(a, x))[0]
             print(f"  scan alone      CHUNK={c:<3} {r['scan_doubling_ms'] / r[f'scan_chunk{c}_ms']:5.1f}x faster "
                   f"({r['scan_doubling_ms']:.0f} -> {r[f'scan_chunk{c}_ms']:.0f} ms)", flush=True)
+
+
+def measure(B, L):
+    r = {}
+    print(f"batch {B} x seq {L}", flush=True)
+    scan_alone(B, L, r)  # in its own frame, so its 2 scan-wide inputs are freed before the steps' peaks are read
 
     torch.manual_seed(0)
     model = SSMNet(256, 256, 4, d_state=16).to(dev)
