@@ -123,9 +123,12 @@ uv run python -m experiments.eval_enwik8 --checkpoint tf_train_state.pth \
 Add `--split val` for the validation split. A Transformer must be evaluated from its
 `train_state.pth`, since only that file records the architecture.
 
-[`notebooks/l4x4_runs.ipynb`](notebooks/l4x4_runs.ipynb) drove the later sessions:
-single-GPU evaluation and benchmark jobs in parallel, one queue per GPU, then the 8k
-Transformer on all four, with a wall-clock budget and resume across sessions.
+[`notebooks/l4x4_runs.ipynb`](notebooks/l4x4_runs.ipynb) drove the last three sessions: the
+throughput and step benchmarks, both learning-rate sweeps with one run per GPU and their
+evaluations, and the 8k warmup runs on all four, under a wall-clock budget, skipping finished
+work and resuming interrupted runs in the next session. The session-5 version, which ran the
+validation and sliding-window evaluations, the chunked-scan re-score and the first 8k
+Transformer, is in the git history.
 
 ## 7. Learning-rate sweeps
 
