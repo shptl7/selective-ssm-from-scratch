@@ -1,0 +1,4 @@
+### /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/out/results/tf_lr0.0032_25000_state.pth --contexts 1024 --sliding 1024 --out /workspace/out/results/enwik8_eval_transformer_tuned.json
+context  1024  test BPC 1.3980  (12s)
+sliding  1024  test BPC 1.3394  (24s)
+wrote /workspace/out/results/enwik8_eval_transformer_tuned.json

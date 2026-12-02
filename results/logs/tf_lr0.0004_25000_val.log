@@ -1,0 +1,3 @@
+### /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/out/results/tf_lr0.0004_25000_state.pth --split val --contexts 1024 --out /workspace/out/results/tf_lr0.0004_25000_val.json
+context  1024  val BPC 1.6220  (12s)
+wrote /workspace/out/results/tf_lr0.0004_25000_val.json

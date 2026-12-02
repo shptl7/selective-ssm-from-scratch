@@ -1,0 +1,17 @@
+### /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/out/results/ssm_lr0.0064_25000_rerun_state.pth --out /workspace/out/results/enwik8_eval_ssm_lr0.0064_rerun.json --contexts 1024 2048 4096 8192 --positions 1024
+mean Delta by input byte, relative to the layer mean:
+  space     L0  0.91  L1  1.01  L2  0.98  L3  1.11
+  newline   L0  1.50  L1  1.76  L2  1.12  L3  1.64
+  [         L0  1.14  L1  1.35  L2  1.26  L3  1.42
+  ]         L0  0.92  L1  0.91  L2  0.71  L3  0.72
+  |         L0  0.73  L1  0.70  L2  0.64  L3  0.65
+  <>        L0  0.85  L1  0.94  L2  0.88  L3  1.43
+  digit     L0  1.06  L1  0.93  L2  0.75  L3  1.20
+  letter    L0  1.01  L1  0.98  L2  1.02  L3  0.96
+  other     L0  0.96  L1  1.03  L2  0.93  L3  0.93
+position   1024  recurrent    2.73 ms/token | refeed     12.73 ms/token
+context  1024  test BPC 1.4531  (60s)
+context  2048  test BPC 1.4337 | first 1024 1.4511 | after 1.4162  (61s)
+context  4096  test BPC 1.4239 | first 1024 1.4556 | after 1.4133  (62s)
+context  8192  test BPC 1.4191 | first 1024 1.4535 | after 1.4141  (64s)
+wrote /workspace/out/results/enwik8_eval_ssm_lr0.0064_rerun.json

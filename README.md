@@ -93,16 +93,18 @@ The logs and JSON behind every number from here on are in [`results/`](results/)
 | :--- | :--- |
 | Model | 1,888,512 params: `d_model=256`, 4 layers, `d_state=16`, context 1024 |
 | Hardware | 4× L4 via DDP, effective batch 32, no gradient checkpointing |
-| Training | 25,000 steps = 819M tokens (~9 epochs), the full cosine schedule, in ~10.6 h over three resumed sessions |
+| Training | 25,000 steps = 819M tokens (~9 epochs), lr 4e-4 with the full cosine schedule, in ~10.6 h over three resumed sessions |
 | **Test BPC** | **1.606** on the full 5 MB test split (1024-byte chunks, each from a zero state; [JSON](results/enwik8_eval_ssm.json)) |
 | Validation BPC | 1.605 on the full 5 MB validation split ([JSON](results/enwik8_eval_ssm_val.json)); 1.5905 on the 400 sequences training scores |
 | Peak memory | 6.3 GB/GPU |
 | Throughput | 21.5k tok/s |
+| **Tuned LR** | **1.436** test BPC: the same model and 819M tokens at lr 1.28e-2, trained on one L4 with the Triton scan in 1.3 h ([JSON](results/enwik8_eval_ssm_tuned.json); the sweep is [below](#against-a-parameter-matched-transformer)) |
 
 Val BPC every 1k steps over the last 10k: 1.6175 → 1.6097 → 1.6048 → 1.6005 → 1.5975 →
-1.5938 → 1.5924 → 1.5913 → 1.5907 → **1.5905**. It has converged: the last 3k steps gained 2 mBPC as the
-learning rate reached zero, and the train-val gap held at ~0.06, so the model is limited by
-its size, not by overfitting. Training longer at this size won't help.
+1.5938 → 1.5924 → 1.5913 → 1.5907 → **1.5905**. It has converged at this learning rate: the last
+3k steps gained 2 mBPC as the learning rate reached zero, and the train-val gap held at ~0.06,
+so it isn't overfitting. What held it back was the learning rate, not the model's size: at
+1.28e-2 the same model and token budget reach 1.436 test BPC.
 
 An earlier run on 2× T4 reached 1.7096 validation BPC (800 sequences) in 8,445 steps
 before its time budget ran out. The first L4 session's log (steps 0 to 7,000) was not
@@ -111,29 +113,51 @@ kept; the other two are in `results/logs/`.
 #### Against a parameter-matched Transformer
 
 `train_enwiki.py --arch transformer`: `d_model=192`, 4 layers, 4 heads, pre-norm, no dropout,
-sinusoidal positions. Same data, 819M tokens, effective batch, LR schedule and weight decay
-as the SSM; neither model's LR was tuned. Test BPC from
-[`experiments/eval_enwik8.py`](experiments/eval_enwik8.py), over the same 4,997,120 test
-bytes at every context length, each chunk from a zero state. The last column slides a
-1,024-byte window with stride 512 and scores each window's second half, so every byte past
-the first window sees 512 to 1,023 bytes of context:
+sinusoidal positions, 1,878,400 parameters. Same data, 819M tokens, effective batch, warmup
+and cosine schedule, and weight decay as the SSM. Both first trained at the default lr 4e-4,
+and each model's peak rate was then swept, one 25,000-step run per L4 at batch 32 (below).
+Test BPC from [`experiments/eval_enwik8.py`](experiments/eval_enwik8.py), each chunk from a
+zero state. A row scores the same bytes at every context length: the test split cut to a
+whole number of its longest chunk, 4,997,120 bytes, or 4,999,168 for rows scored at 1k only.
+The last column slides a 1,024-byte window with stride 512 and scores each window's second
+half, so every byte past the first window sees 512 to 1,023 bytes of context:
 
-| Model | Params | 4× L4 training | 1k | 2k | 4k | 8k | 1k sliding |
+| Model | Peak LR | 1k | 2k | 4k | 8k | 1k sliding |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SSM, trained at 1k | 4e-4 | 1.606 | 1.595 | 1.590 | 1.588 | |
+| Transformer, trained at 1k | 4e-4 | 1.592 | 3.75 | 4.90 | 5.51 | 1.535 |
+| SSM, trained at 1k | 1.28e-2 | 1.436 | 1.416 | 1.406 | **1.401** | |
+| Transformer, trained at 1k | 3.2e-3 | **1.398** | | | | **1.339** |
+
+Validation BPC over the full split at 1k context, for each peak rate. In parentheses, a
+second run at the same rate. The SSM's 4e-4 is its original 4-GPU run, and every other entry
+is one run on one L4 ([SSM](results/ssm_lr_sweep.json), [Transformer](results/tf_lr_sweep.json)):
+
+| Peak LR | 4e-4 | 8e-4 | 1.6e-3 | 3.2e-3 | 6.4e-3 | 1.28e-2 | 2.56e-2 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| SSM, trained at 1k | 1,888,512 | 21.5k tok/s, 10.6 h | 1.606 | 1.595 | 1.590 | 1.588 | |
-| Transformer, trained at 1k | 1,878,400 | 828k tok/s, 0.28 h | **1.592** | 3.75 | 4.90 | 5.51 | **1.535** |
+| SSM | 1.605 | | 1.492 | 1.470 | 1.450 (1.456) | **1.442** | diverged |
+| Transformer | 1.622 | 1.522 | 1.465 | **1.427** (1.429) | 1.430 | | |
 
-- On isolated 1k chunks the Transformer is better by 0.014 BPC. That understates its lead,
-  because each chunk starts cold and the Transformer is much worse with little context:
-  1.97 BPC on a chunk's first 64 bytes against the SSM's 1.84, but 1.53 against 1.58 past
-  byte 640.
-- Sliding windows remove the cold start. At 1.535 the Transformer is 0.05 BPC ahead of the
+- Tuning moved both models a long way: 0.170 test BPC at 1k for the SSM and 0.194 for the
+  Transformer. The SSM's best rate is 32× the default and the Transformer's 8×. At 2.56e-2 the
+  SSM diverged between steps 5,000 and 5,500 and never recovered, ending at 7.74 validation
+  BPC, near the 8.0 of a uniform guess.
+- `train_enwiki.py` sets no seed, so every run is a new initialization and data order. Run
+  again at the same rate, the SSM moved 0.006 on validation and 0.012 on test (1.441 against
+  1.453), the Transformer 0.003 and 0.0001. The Transformer's two 4e-4 runs, on four GPUs and
+  on one, differ by 0.007 on validation. Each model's best rate beats its runner-up, 6.4e-3 for
+  both, by about one rerun gap (0.007 and 0.003 on validation), so each pair is close to tied.
+  The 0.038 between the models at 1k is three times the largest rerun gap.
+- On isolated 1k chunks the Transformer is better by 0.038 BPC. That understates its lead,
+  because each chunk starts cold and the Transformer is worse with little context: 1.80 BPC
+  on a chunk's first 64 bytes against the SSM's 1.74, but 1.33 against 1.40 past byte 640.
+- Sliding windows remove the cold start. At 1.339 the Transformer is 0.062 BPC ahead of the
   SSM's best at any context length.
 - The SSM holds up past the length it was trained at but gets nothing measurable from the
-  extra context. Bytes past position 1,024 score 1.584 on test and 1.581 on validation,
-  against 1.581 and 1.583 for bytes 640 to 1,023 of a 1k chunk. Longer chunks score better
-  only because they pay the cold start less often. Holding up past 1k and flat-cost decoding
-  (below) are its advantages here, not BPC.
+  extra context. Bytes past position 1,024 score 1.3956 on test, against 1.3958 for bytes 640
+  to 1,023 of a 1k chunk. At 4e-4 they scored 1.584 on test and 1.581 on validation, against
+  1.581 and 1.583. Longer chunks score better only because they pay the cold start less
+  often. Holding up past 1k and flat-cost decoding (below) are its advantages here, not BPC.
 - The Transformer's collapse past 1k comes from positions its encoding never saw, not from
   attention.
 - A Transformer trained from scratch at 8k with the same recipe and the same tokens per step
@@ -143,20 +167,21 @@ the first window sees 512 to 1,023 bytes of context:
   attention starts near-uniform over 8× as many positions, so the signal to attend to recent
   bytes is weaker. A context-length warmup is the usual fix. This is a recipe failure, not a
   capacity result, so it isn't in the table.
-- The 38× training-speed gap was this repo's pure-PyTorch scan, not the architecture. With
-  the Triton kernels the SSM trains at 0.86× the Transformer's speed; see
+- At 4e-4 the SSM took 10.6 h to train on 4× L4, at 21.5k tok/s, and the Transformer 0.28 h
+  at 828k. That 38× gap was this repo's pure-PyTorch scan, not the architecture. With the
+  Triton kernels the SSM trains at 0.86× the Transformer's speed; see
   [Honest complexity accounting](#honest-complexity-accounting).
 
-The validation split ranks the isolated-chunk scores the other way: SSM 1.605, Transformer
-1.629. The SSM scores about the same on both splits: 1.84 on the first 64 bytes, 1.58 past
-byte 640, and 1.594, 1.589 and 1.587 at 2k, 4k and 8k
-([JSON](results/enwik8_eval_ssm_val_contexts.json), measured on CPU). The Transformer's cold
-start is the same too (1.97), but past byte 640 it gets 1.57 on validation against 1.53 on
-test, which isn't enough to pay for the cold start. With sliding windows the Transformer gets
-1.577 on validation ([JSON](results/enwik8_eval_transformer_val_sliding.json), also on CPU).
-That's still ahead of the SSM's 1.587 at 8k, but by 0.009 rather than the 0.05 on test.
-`train_enwiki.py`'s "best val" exaggerates this further. It scores only the first 400
-validation chunks (410 KB), where the SSM gets 1.5905 and the Transformer 1.668.
+At 4e-4 the validation split ranked the isolated-chunk scores the other way: SSM 1.605,
+Transformer 1.629. With sliding windows the Transformer led the SSM's best there by only
+0.009 ([SSM](results/enwik8_eval_ssm_val_contexts.json),
+[Transformer](results/enwik8_eval_transformer_val_sliding.json), both measured on CPU).
+Tuned, the Transformer leads on validation too, by 0.016 at 1k (1.427 against 1.442), against
+0.038 on test. Both models score a chunk's first 64 bytes about the same on both splits, but
+the test split rewards context more: past byte 640 the Transformer gets 1.371 on validation
+and 1.332 on test, the SSM 1.408 and 1.396. `train_enwiki.py`'s "best val" exaggerated the
+4e-4 ranking further. It scores only the first 400 validation chunks (410 KB), where the SSM
+gets 1.5905 and the Transformer 1.668, so the sweep scored every run on the full split.
 
 **Recurrent decoding is flat.** On one L4, `step()` costs 2.8 ms/token at every position from
 1k to 64k, while one forward over the whole prefix costs 77 ms at 1k and 8.1 s at 64k with

@@ -1,0 +1,27 @@
+### /usr/bin/python3 train_enwiki.py --arch transformer --batch_size 32 --lr 0.0008 --max_steps 5000 --eval_every 1000000000 --save_every 1000 --log_every 500 --time_budget 12186 --state /workspace/tmp/tf_lr0.0008_5000_state.pth --checkpoint /workspace/tmp/tf_lr0.0008_5000_best.pth --vocab_size 256 --d_model 192 --n_layers 4 --n_head 4 --seq_len 1024 --warmup_steps 500 --weight_decay 0.01
+Single device: cuda
+   context 1024 | batch 32/GPU = 32 effective | lr 8.00e-04
+   transformer: d_model=192 n_layers=4 n_head=4
+   grad_checkpoint=True | budget 3.4h
+Loaded train set: 90000000 tokens
+Loaded val set: 5000000 tokens
+Model Parameters: 1,878,400
+Weight decay on 53 tensors, excluded from 0
+
+Training...
+
+   step 500     loss 3.0012 | BPC 4.3298 | lr 8.00e-04 | 236.4k tok/s | peak 1.5 GB | eta 0.2h
+   step 1000    loss 2.1438 | BPC 3.0928 | lr 7.76e-04 | 238.2k tok/s | peak 1.5 GB | eta 0.2h
+   step 1500    loss 1.6192 | BPC 2.3360 | lr 7.06e-04 | 238.8k tok/s | peak 1.5 GB | eta 0.1h
+   step 2000    loss 1.4162 | BPC 2.0431 | lr 6.00e-04 | 239.2k tok/s | peak 1.5 GB | eta 0.1h
+   step 2500    loss 1.3404 | BPC 1.9338 | lr 4.69e-04 | 239.4k tok/s | peak 1.5 GB | eta 0.1h
+   step 3000    loss 1.2950 | BPC 1.8683 | lr 3.31e-04 | 239.5k tok/s | peak 1.5 GB | eta 0.1h
+   step 3500    loss 1.2623 | BPC 1.8211 | lr 2.00e-04 | 239.6k tok/s | peak 1.5 GB | eta 0.1h
+   step 4000    loss 1.2406 | BPC 1.7898 | lr 9.36e-05 | 239.7k tok/s | peak 1.5 GB | eta 0.0h
+   step 4500    loss 1.2275 | BPC 1.7709 | lr 2.41e-05 | 239.8k tok/s | peak 1.5 GB | eta 0.0h
+   step 5000    loss 1.2224 | BPC 1.7635 | lr 0.00e+00 | 239.8k tok/s | peak 1.5 GB | eta 0.0h
+final state at step 5000 -> /workspace/tmp/tf_lr0.0008_5000_state.pth
+
+Stopped: reached --max_steps
+   5000 steps in 0.19h (163.8M tokens, 239.7k tok/s)
+   resume with:  python train_enwiki.py --resume /workspace/tmp/tf_lr0.0008_5000_state.pth

@@ -1,0 +1,14 @@
+### /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/out/results/ssm_lr0.0032_25000_state.pth --split val --contexts 1024 --positions 1024 --out /workspace/out/results/ssm_lr0.0032_25000_val.json
+mean Delta by input byte, relative to the layer mean:
+  space     L0  0.96  L1  0.98  L2  1.01  L3  1.02
+  newline   L0  1.12  L1  1.26  L2  2.06  L3  1.89
+  [         L0  1.17  L1  1.12  L2  1.10  L3  1.03
+  ]         L0  1.00  L1  0.91  L2  0.76  L3  0.79
+  |         L0  0.87  L1  0.95  L2  0.81  L3  0.81
+  <>        L0   nan  L1   nan  L2   nan  L3   nan
+  digit     L0  0.98  L1  0.91  L2  0.82  L3  0.88
+  letter    L0  1.00  L1  1.00  L2  1.00  L3  1.00
+  other     L0  1.04  L1  1.00  L2  0.94  L3  0.99
+position   1024  recurrent    2.75 ms/token | refeed     12.65 ms/token
+context  1024  val BPC 1.4696  (60s)
+wrote /workspace/out/results/ssm_lr0.0032_25000_val.json

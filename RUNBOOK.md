@@ -116,6 +116,28 @@ Add `--split val` for the validation split. A Transformer must be evaluated from
 single-GPU evaluation and benchmark jobs in parallel, one queue per GPU, then the 8k
 Transformer on all four, with a wall-clock budget and resume across sessions.
 
+## 7. Learning-rate sweeps
+
+Each rate is one full run on one L4. Batch 32 on one GPU keeps the 4-GPU runs' effective
+batch and tokens per step, so only `--lr` changes:
+
+```bash
+uv run python train_enwiki.py --scan triton --no_grad_checkpoint --batch_size 32 --lr 0.0128 \
+    --max_steps 25000 --eval_every 1000000000 --log_every 500 --state ssm_lr0.0128_25000_state.pth
+uv run python train_enwiki.py --arch transformer --d_model 192 --batch_size 32 --lr 0.0032 \
+    --max_steps 25000 --eval_every 1000000000 --log_every 500 --state tf_lr0.0032_25000_state.pth
+uv run python -m experiments.eval_enwik8 --checkpoint ssm_lr0.0128_25000_state.pth \
+    --split val --contexts 1024 --positions 1024 --out ssm_lr0.0128_25000_val.json
+```
+
+`--eval_every 1000000000` skips the evaluation during training, which scores only the first
+400 validation chunks; each run is scored on the whole split afterwards. `--positions 1024`
+times decoding at one position only. An SSM run takes 1.3 h with `--scan triton`, a
+Transformer run 0.95 h. `train_enwiki.py` sets no seed, so a second run at the same rate is a
+new initialization and data order, which is how the README's rerun gaps were measured. The
+Transformer's rates were first tried for 5,000 steps each (`--max_steps 5000`), and that
+short sweep picked the same rate as the full one.
+
 ## Troubleshooting
 
 | Symptom | Fix |

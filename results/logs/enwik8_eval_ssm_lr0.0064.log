@@ -1,0 +1,17 @@
+### /usr/bin/python3 -m experiments.eval_enwik8 --checkpoint /workspace/out/results/ssm_lr0.0064_25000_state.pth --out /workspace/out/results/enwik8_eval_ssm_tuned.json --contexts 1024 2048 4096 8192 --positions 1024
+mean Delta by input byte, relative to the layer mean:
+  space     L0  0.94  L1  0.96  L2  0.94  L3  1.12
+  newline   L0  1.37  L1  1.21  L2  1.57  L3  1.39
+  [         L0  1.40  L1  1.19  L2  1.44  L3  1.60
+  ]         L0  1.06  L1  0.74  L2  0.74  L3  0.72
+  |         L0  0.75  L1  0.71  L2  0.76  L3  0.43
+  <>        L0  0.87  L1  0.99  L2  0.89  L3  1.28
+  digit     L0  0.95  L1  0.83  L2  0.84  L3  1.23
+  letter    L0  1.00  L1  1.01  L2  1.00  L3  0.96
+  other     L0  0.97  L1  1.01  L2  1.04  L3  0.97
+position   1024  recurrent    2.87 ms/token | refeed     13.20 ms/token
+context  1024  test BPC 1.4412  (60s)
+context  2048  test BPC 1.4218 | first 1024 1.4399 | after 1.4036  (61s)
+context  4096  test BPC 1.4118 | first 1024 1.4433 | after 1.4013  (62s)
+context  8192  test BPC 1.4068 | first 1024 1.4413 | after 1.4019  (64s)
+wrote /workspace/out/results/enwik8_eval_ssm_tuned.json

@@ -1,0 +1,67 @@
+### /usr/bin/python3 train_enwiki.py --arch transformer --batch_size 32 --lr 0.0032 --max_steps 25000 --eval_every 1000000000 --save_every 1000 --log_every 500 --time_budget 11451 --state /workspace/out/results/tf_lr0.0032_25000_state.pth --checkpoint /workspace/tmp/tf_lr0.0032_25000_best.pth --vocab_size 256 --d_model 192 --n_layers 4 --n_head 4 --seq_len 1024 --warmup_steps 500 --weight_decay 0.01
+Single device: cuda
+   context 1024 | batch 32/GPU = 32 effective | lr 3.20e-03
+   transformer: d_model=192 n_layers=4 n_head=4
+   grad_checkpoint=True | budget 3.2h
+Loaded train set: 90000000 tokens
+Loaded val set: 5000000 tokens
+Model Parameters: 1,878,400
+Weight decay on 53 tensors, excluded from 0
+
+Training...
+
+   step 500     loss 2.7093 | BPC 3.9087 | lr 3.20e-03 | 234.2k tok/s | peak 1.5 GB | eta 1.0h
+   step 1000    loss 1.5669 | BPC 2.2605 | lr 3.20e-03 | 235.9k tok/s | peak 1.5 GB | eta 0.9h
+   step 1500    loss 1.2832 | BPC 1.8512 | lr 3.19e-03 | 236.4k tok/s | peak 1.5 GB | eta 0.9h
+   step 2000    loss 1.2177 | BPC 1.7567 | lr 3.17e-03 | 236.8k tok/s | peak 1.5 GB | eta 0.9h
+   step 2500    loss 1.1853 | BPC 1.7100 | lr 3.15e-03 | 237.0k tok/s | peak 1.5 GB | eta 0.9h
+   step 3000    loss 1.1564 | BPC 1.6683 | lr 3.12e-03 | 237.1k tok/s | peak 1.5 GB | eta 0.8h
+   step 3500    loss 1.1377 | BPC 1.6414 | lr 3.08e-03 | 237.2k tok/s | peak 1.5 GB | eta 0.8h
+   step 4000    loss 1.1267 | BPC 1.6255 | lr 3.04e-03 | 237.3k tok/s | peak 1.5 GB | eta 0.8h
+   step 4500    loss 1.1158 | BPC 1.6097 | lr 2.99e-03 | 237.3k tok/s | peak 1.5 GB | eta 0.8h
+   step 5000    loss 1.1079 | BPC 1.5984 | lr 2.94e-03 | 237.4k tok/s | peak 1.5 GB | eta 0.8h
+   step 5500    loss 1.0970 | BPC 1.5826 | lr 2.88e-03 | 237.4k tok/s | peak 1.5 GB | eta 0.7h
+   step 6000    loss 1.0841 | BPC 1.5640 | lr 2.82e-03 | 237.5k tok/s | peak 1.5 GB | eta 0.7h
+   step 6500    loss 1.0792 | BPC 1.5569 | lr 2.75e-03 | 237.5k tok/s | peak 1.5 GB | eta 0.7h
+   step 7000    loss 1.0727 | BPC 1.5476 | lr 2.68e-03 | 237.5k tok/s | peak 1.5 GB | eta 0.7h
+   step 7500    loss 1.0688 | BPC 1.5419 | lr 2.60e-03 | 237.6k tok/s | peak 1.5 GB | eta 0.7h
+   step 8000    loss 1.0639 | BPC 1.5348 | lr 2.52e-03 | 237.6k tok/s | peak 1.5 GB | eta 0.7h
+   step 8500    loss 1.0554 | BPC 1.5226 | lr 2.43e-03 | 237.6k tok/s | peak 1.5 GB | eta 0.6h
+   step 9000    loss 1.0485 | BPC 1.5126 | lr 2.34e-03 | 237.6k tok/s | peak 1.5 GB | eta 0.6h
+   step 9500    loss 1.0450 | BPC 1.5077 | lr 2.25e-03 | 237.6k tok/s | peak 1.5 GB | eta 0.6h
+   step 10000   loss 1.0422 | BPC 1.5035 | lr 2.15e-03 | 237.6k tok/s | peak 1.5 GB | eta 0.6h
+   step 10500   loss 1.0357 | BPC 1.4942 | lr 2.06e-03 | 237.6k tok/s | peak 1.5 GB | eta 0.6h
+   step 11000   loss 1.0356 | BPC 1.4941 | lr 1.96e-03 | 237.7k tok/s | peak 1.5 GB | eta 0.5h
+   step 11500   loss 1.0243 | BPC 1.4778 | lr 1.86e-03 | 237.7k tok/s | peak 1.5 GB | eta 0.5h
+   step 12000   loss 1.0238 | BPC 1.4771 | lr 1.75e-03 | 237.7k tok/s | peak 1.5 GB | eta 0.5h
+   step 12500   loss 1.0195 | BPC 1.4709 | lr 1.65e-03 | 237.7k tok/s | peak 1.5 GB | eta 0.5h
+   step 13000   loss 1.0167 | BPC 1.4668 | lr 1.55e-03 | 237.7k tok/s | peak 1.5 GB | eta 0.5h
+   step 13500   loss 1.0122 | BPC 1.4602 | lr 1.45e-03 | 237.7k tok/s | peak 1.5 GB | eta 0.4h
+   step 14000   loss 1.0078 | BPC 1.4539 | lr 1.34e-03 | 237.7k tok/s | peak 1.5 GB | eta 0.4h
+   step 14500   loss 1.0044 | BPC 1.4490 | lr 1.24e-03 | 237.7k tok/s | peak 1.5 GB | eta 0.4h
+   step 15000   loss 0.9989 | BPC 1.4410 | lr 1.14e-03 | 237.7k tok/s | peak 1.5 GB | eta 0.4h
+   step 15500   loss 0.9980 | BPC 1.4398 | lr 1.05e-03 | 237.7k tok/s | peak 1.5 GB | eta 0.4h
+   step 16000   loss 0.9939 | BPC 1.4339 | lr 9.52e-04 | 237.7k tok/s | peak 1.5 GB | eta 0.3h
+   step 16500   loss 0.9890 | BPC 1.4268 | lr 8.60e-04 | 237.7k tok/s | peak 1.5 GB | eta 0.3h
+   step 17000   loss 0.9832 | BPC 1.4184 | lr 7.71e-04 | 237.7k tok/s | peak 1.5 GB | eta 0.3h
+   step 17500   loss 0.9838 | BPC 1.4193 | lr 6.85e-04 | 237.7k tok/s | peak 1.5 GB | eta 0.3h
+   step 18000   loss 0.9801 | BPC 1.4139 | lr 6.02e-04 | 237.8k tok/s | peak 1.5 GB | eta 0.3h
+   step 18500   loss 0.9776 | BPC 1.4104 | lr 5.24e-04 | 237.8k tok/s | peak 1.5 GB | eta 0.2h
+   step 19000   loss 0.9744 | BPC 1.4058 | lr 4.51e-04 | 237.8k tok/s | peak 1.5 GB | eta 0.2h
+   step 19500   loss 0.9699 | BPC 1.3993 | lr 3.82e-04 | 237.8k tok/s | peak 1.5 GB | eta 0.2h
+   step 20000   loss 0.9655 | BPC 1.3930 | lr 3.18e-04 | 237.8k tok/s | peak 1.5 GB | eta 0.2h
+   step 20500   loss 0.9664 | BPC 1.3942 | lr 2.59e-04 | 237.8k tok/s | peak 1.5 GB | eta 0.2h
+   step 21000   loss 0.9645 | BPC 1.3915 | lr 2.06e-04 | 237.8k tok/s | peak 1.5 GB | eta 0.2h
+   step 21500   loss 0.9635 | BPC 1.3900 | lr 1.58e-04 | 237.8k tok/s | peak 1.5 GB | eta 0.1h
+   step 22000   loss 0.9626 | BPC 1.3887 | lr 1.17e-04 | 237.8k tok/s | peak 1.5 GB | eta 0.1h
+   step 22500   loss 0.9562 | BPC 1.3795 | lr 8.15e-05 | 237.8k tok/s | peak 1.5 GB | eta 0.1h
+   step 23000   loss 0.9571 | BPC 1.3808 | lr 5.23e-05 | 237.8k tok/s | peak 1.5 GB | eta 0.1h
+   step 23500   loss 0.9562 | BPC 1.3795 | lr 2.95e-05 | 237.8k tok/s | peak 1.5 GB | eta 0.1h
+   step 24000   loss 0.9570 | BPC 1.3807 | lr 1.31e-05 | 237.8k tok/s | peak 1.5 GB | eta 0.0h
+   step 24500   loss 0.9556 | BPC 1.3786 | lr 3.29e-06 | 237.8k tok/s | peak 1.5 GB | eta 0.0h
+   step 25000   loss 0.9567 | BPC 1.3802 | lr 0.00e+00 | 237.8k tok/s | peak 1.5 GB | eta 0.0h
+final state at step 25000 -> /workspace/out/results/tf_lr0.0032_25000_state.pth
+
+Stopped: reached --max_steps
+   25000 steps in 0.96h (819.2M tokens, 237.8k tok/s)
+   resume with:  python train_enwiki.py --resume /workspace/out/results/tf_lr0.0032_25000_state.pth
